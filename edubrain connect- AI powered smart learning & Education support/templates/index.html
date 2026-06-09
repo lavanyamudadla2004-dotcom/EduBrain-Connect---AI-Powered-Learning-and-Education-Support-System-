@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EduBrain Connect | AI Powered Smart Education</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            font-family:'Poppins',sans-serif;
+            background:linear-gradient(135deg,#f5f9ff,#eef2ff);
+            color:#222;
+        }
+
+        /* Navbar */
+        nav{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:20px 70px;
+            background:#fff;
+            box-shadow:0 5px 20px rgba(0,0,0,0.05);
+            position:sticky; top:0;
+            z-index:10;
+        }
+        nav h1{
+            color:#4f46e5;
+            font-size:26px;
+        }
+        nav .btn{
+            padding:10px 22px;
+            border-radius:25px;
+            border:none;
+            background:#4f46e5;
+            color:#fff;
+            cursor:pointer;
+            font-weight:600;
+        }
+
+        /* Hero */
+        .hero{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:90px 70px;
+            flex-wrap:wrap;
+        }
+        .hero-text{max-width:600px;}
+        .hero-text h2{
+            font-size:48px;
+            color:#1f2937;
+        }
+        .hero-text span{color:#4f46e5;}
+        .hero-text p{
+            margin:22px 0;
+            font-size:18px;
+            line-height:1.7;
+            color:#555;
+        }
+        .hero-text .btns button{
+            margin-right:15px;
+            padding:12px 30px;
+            border-radius:30px;
+            border:none;
+            font-weight:600;
+            cursor:pointer;
+        }
+        .primary{background:#4f46e5;color:#fff;}
+        .secondary{background:#e0e7ff;color:#4f46e5;}
+
+        .hero-img{max-width:480px;}
+        .hero-img img{
+            width:100%;
+            border-radius:30px;
+            box-shadow:0 20px 40px rgba(0,0,0,0.15);
+            animation:float 3s ease-in-out infinite;
+        }
+        @keyframes float{
+            0%,100%{transform:translateY(0);}
+            50%{transform:translateY(-12px);}
+        }
+
+        /* Section Title */
+        .section-title{
+            text-align:center;
+            margin-bottom:15px;
+            font-size:36px;
+        }
+        .section-sub{
+            text-align:center;
+            max-width:720px;
+            margin:0 auto 50px;
+            color:#555;
+        }
+
+        /* Features */
+        .features{
+            padding:70px;
+        }
+        .grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+            gap:30px;
+        }
+        .card{
+            background:#fff;
+            padding:35px 30px;
+            border-radius:22px;
+            box-shadow:0 12px 30px rgba(0,0,0,0.08);
+            transition:.3s;
+            text-align:center;
+        }
+        .card:hover{transform:translateY(-10px); box-shadow: 0 15px 35px rgba(79, 70, 229, 0.2);}
+        .card i{
+            font-size:38px;
+            color:#4f46e5;
+            margin-bottom:15px;
+        }
+        .card h3{margin-bottom:10px;}
+
+        /* New Highlight Sections */
+        .feature-highlight {
+            padding: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            background: #fff;
+        }
+        .feature-highlight.alt {
+            background: transparent;
+            flex-direction: row-reverse;
+        }
+        .fh-text { max-width: 550px; }
+        .fh-text h2 { font-size: 32px; margin-bottom: 15px; color: #1f2937; }
+        .fh-text p { color: #555; line-height: 1.7; margin-bottom: 20px; }
+        .fh-img { max-width: 450px; }
+        .fh-img img { 
+            width: 100%; 
+            border-radius: 25px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: transform 0.5s ease;
+        }
+        .fh-img img:hover { transform: scale(1.03); }
+
+        /* How it works */
+        .how{
+            padding:70px;
+            background:#fff;
+        }
+        .steps{
+            display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:25px;
+            margin-top:40px;
+        }
+        .step{
+            text-align:center;
+            padding:25px;
+        }
+        .step i{
+            font-size:42px;
+            color:#4f46e5;
+            margin-bottom:15px;
+        }
+        .step h4{margin-bottom:8px;}
+
+        /* Donation Highlight */
+        .donation{
+            padding:70px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            flex-wrap:wrap;
+        }
+        .donation-text{max-width:550px;}
+        .donation-text h2{
+            font-size:36px;
+            margin-bottom:15px;
+        }
+        .donation-text p{
+            color:#555;
+            line-height:1.7;
+        }
+        .donation-img{max-width:420px;}
+        .donation-img img{
+            width:100%;
+            border-radius:25px;
+            box-shadow:0 15px 35px rgba(0,0,0,0.12);
+        }
+
+        /* CTA */
+        .cta{
+            margin:70px;
+            background:linear-gradient(135deg,#4f46e5,#6366f1);
+            color:#fff;
+            padding:70px;
+            border-radius:35px;
+            text-align:center;
+        }
+        .cta h2{font-size:38px;}
+        .cta p{
+            margin:18px auto 32px;
+            max-width:750px;
+            font-size:18px;
+        }
+        .cta button{
+            padding:14px 36px;
+            border:none;
+            border-radius:30px;
+            background:#fff;
+            color:#4f46e5;
+            font-weight:700;
+            cursor:pointer;
+        }
+
+        /* Footer */
+        footer{
+            text-align:center;
+            padding:25px;
+            color:#666;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h1><i class="fas fa-brain"></i> EduBrain Connect</h1>
+    <button class="btn" onclick="openAuth()">Login / Register</button>
+</nav>
+
+<section class="hero">
+    <div class="hero-text">
+        <h2>AI Powered <span>Smart Learning</span> & Education Support System</h2>
+        <p>
+            EduBrain Connect converts textbooks, research papers, and PDFs into
+            easy-to-understand study material using AI.  
+            It also connects students with donors to ensure everyone gets access
+            to essential learning resources.
+        </p>
+        <div class="btns">
+            <button class="primary" onclick="openAuth()">Get Started</button>
+            <button class="secondary">Learn More</button>
+        </div>
+    </div>
+    <div class="hero-img">
+        <img src="https://edubrain.ai/wp-content/uploads/2025/10/Cover-AI-in-education.png" alt="AI Learning">
+    </div>
+</section>
+
+<section class="features">
+    <h2 class="section-title">Powerful Features</h2>
+    <p class="section-sub">
+        Everything you need for smarter learning and meaningful educational support.
+    </p>
+    <div class="grid">
+        <div class="card">
+            <i class="fas fa-brain"></i>
+            <h3>AI Study Generator</h3>
+            <p>Summaries, key points, concept maps & exam questions from PDFs.</p>
+        </div>
+        <div class="card">
+            <i class="fas fa-file-lines"></i>
+            <h3>Syllabus Notes</h3>
+            <p>Structured, curriculum-aligned notes generated instantly from your files.</p>
+        </div>
+        <div class="card">
+            <i class="fas fa-project-diagram"></i>
+            <h3>Visual Diagrams</h3>
+            <p>Convert complex text into interactive Mind Maps and flowcharts.</p>
+        </div>
+        <div class="card">
+            <i class="fas fa-stopwatch"></i>
+            <h3>Timed Quizzes</h3>
+            <p>Test your knowledge with AI-generated mock exams and analytics.</p>
+        </div>
+        <div class="card">
+            <i class="fas fa-hand-holding-heart"></i>
+            <h3>Smart Donation</h3>
+            <p>Match students in need with verified donors intelligently.</p>
+        </div>
+        
+    </div>
+</section>
+
+<section class="feature-highlight">
+    <div class="fh-text">
+        <h2><i class="fas fa-book-open" style="color:#4f46e5"></i> Smart Syllabus Integration</h2>
+        <p>
+            Our AI doesn't just summarize; it understands your specific curriculum. 
+            By uploading your syllabus, EduBrain Connect maps PDF content directly 
+            to your learning objectives, creating a structured path for exam success.
+        </p>
+        <button class="secondary" style="padding:10px 25px; border-radius:20px; border:none; cursor:pointer;" onclick="openAuth()">Try Notes Generator</button>
+    </div>
+    <div class="fh-img">
+        <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=800&q=80" alt="Study Notes">
+    </div>
+</section>
+
+<section class="feature-highlight alt">
+    <div class="fh-text">
+        <h2><i class="fas fa-sitemap" style="color:#4f46e5"></i> Visual Knowledge Mapping</h2>
+        <p>
+            Complex theories are easier to digest visually. Our platform generates 
+            automated **Mind Maps** and **Process Diagrams** from your documents, 
+            allowing you to see the "big picture" and connections between concepts instantly.
+        </p>
+    </div>
+    <div class="fh-img">
+        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" alt="Data Visualization">
+    </div>
+</section>
+
+<section class="feature-highlight">
+    <div class="fh-text">
+        <h2><i class="fas fa-check-double" style="color:#4f46e5"></i> Precision Mock Exams</h2>
+        <p>
+            Prepare for the clock. Generate timed quizzes (MCQs, Short Answer, Long Form) 
+            based on your specific study material. Get instant AI feedback on your 
+            performance to identify your weak spots before the actual exam.
+        </p>
+    </div>
+    <div class="fh-img">
+        <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80" alt="Quiz and Testing">
+    </div>
+</section>
+
+<section class="how">
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-sub">
+        Start learning smarter in just a few simple steps.
+    </p>
+    <div class="steps">
+        <div class="step">
+            <i class="fas fa-upload"></i>
+            <h4>Upload PDF</h4>
+            <p>Add your textbook, notes, or research paper.</p>
+        </div>
+        <div class="step">
+            <i class="fas fa-robot"></i>
+            <h4>AI Processes</h4>
+            <p>AI generates summaries, concepts & questions.</p>
+        </div>
+        <div class="step">
+            <i class="fas fa-comments"></i>
+            <h4>Chat & Learn</h4>
+            <p>Interact with your document and clear doubts.</p>
+        </div>
+        <div class="step">
+            <i class="fas fa-download"></i>
+            <h4>Download</h4>
+            <p>Save your study material for offline learning.</p>
+        </div>
+    </div>
+</section>
+
+<section class="donation">
+    <div class="donation-text">
+        <h2><i class="fas fa-hand-holding-heart"></i> Smart Donation & Support</h2>
+        <p>
+            EduBrain Connect is not just about AI learning.  
+            It connects students who need books, laptops, and study materials
+            with generous donors, creating a supportive education community
+            powered by trust, verification, and smart matching.
+        </p>
+    </div>
+    <div class="donation-img">
+        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80" alt="Donation Support">
+    </div>
+</section>
+
+<section class="cta">
+    <h2>One Platform. Smarter Learning. Stronger Support.</h2>
+    <p>
+        Join EduBrain Connect today and experience AI-powered education
+        combined with social responsibility.
+    </p>
+    <button onclick="openAuth()">Join Now</button>
+</section>
+
+<footer>
+    © 2025 EduBrain Connect | AI Powered Smart Education Platform
+</footer>
+
+<script>
+function openAuth() {
+    window.location.href = "{{ url_for('auth_page') }}"; 
+}
+</script>
+
+</body>
+</html>

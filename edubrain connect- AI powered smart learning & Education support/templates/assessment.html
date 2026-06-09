@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Neural Exam Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap');
+        :root { --mint: #66FFD9; --gold: #ffaa00; --bg: #050505; --glass: rgba(255,255,255,0.05); }
+        
+        body { background: var(--bg); color: #e0e0e0; font-family: 'Inter', sans-serif; margin: 0; display: flex; height: 100vh; overflow: hidden; }
+
+        /* Left Sidebar: Navigation */
+        .sidebar { width: 280px; background: #0a0a0a; border-right: 1px solid #222; padding: 30px; display: flex; flex-direction: column; }
+        .back-btn { color: #888; text-decoration: none; font-size: 13px; margin-bottom: 40px; display: block; cursor: pointer; }
+        .back-btn:hover { color: var(--mint); }
+
+        .nav-card { 
+            background: var(--glass); border: 1px solid #222; padding: 20px; border-radius: 12px; 
+            margin-bottom: 15px; cursor: pointer; transition: 0.3s; text-align: center;
+        }
+        .nav-card:hover, .nav-card.active { border-color: var(--mint); background: rgba(102,255,217,0.1); }
+        .nav-card i { color: var(--mint); font-size: 20px; margin-bottom: 10px; display: block; }
+        .nav-card span { font-family: 'Orbitron'; font-size: 12px; letter-spacing: 1px; }
+
+        /* Main Content Area */
+        .main-view { flex: 1; padding: 60px; overflow-y: auto; scroll-behavior: smooth; }
+        
+        /* Typography Differentiation */
+        h3 { color: var(--mint); font-family: 'Orbitron'; border-left: 4px solid var(--mint); padding-left: 15px; margin: 40px 0 20px; }
+        
+        /* Questions vs Options */
+        strong { color: white; display: block; font-size: 1.2em; margin-bottom: 15px; border-bottom: 1px solid #1a1a1a; padding-bottom: 10px; }
+        
+        /* Line-by-line MCQ options */
+        p { line-height: 1.8; margin-left: 10px; }
+
+        .answer-box { 
+            margin-top: 50px; padding: 30px; border: 1px dashed var(--gold); border-radius: 15px; 
+            display: none; background: rgba(255, 170, 0, 0.02);
+        }
+        .answer-box h2 { color: var(--gold); font-family: 'Orbitron'; margin-top: 0; }
+
+        #loading { display: none; text-align: center; margin-top: 100px; color: var(--mint); font-family: 'Orbitron'; }
+        
+        .reveal-btn {
+            background: var(--gold); color: #000; border: none; padding: 18px; width: 100%;
+            border-radius: 10px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="back-btn" onclick="window.location.href='/ai_platform'">
+            <i class="fas fa-arrow-left"></i> RETURN TO UPLOAD
+        </div>
+        
+        <p style="font-size: 10px; color: #444; letter-spacing: 2px; margin-bottom: 20px;">SWITCH EXAM MODE</p>
+        
+        <div class="nav-card" id="btn-mcq" onclick="startTest('mcq')">
+            <i class="fas fa-list-ol"></i> <span>MCQ MASTERY</span>
+        </div>
+        <div class="nav-card" id="btn-short" onclick="startTest('short')">
+            <i class="fas fa-pen-fancy"></i> <span>CORE DEFINITIONS</span>
+        </div>
+        <div class="nav-card" id="btn-long" onclick="startTest('long')">
+            <i class="fas fa-file-alt"></i> <span>CRITICAL ANALYSIS</span>
+        </div>
+
+        <div style="margin-top: auto; padding: 15px; background: #111; border-radius: 10px; font-size: 11px; color: #555;">
+            <i class="fas fa-info-circle"></i> No re-upload needed. Switching modes uses your current PDF text instantly.
+        </div>
+    </div>
+
+    <div class="main-view">
+        <div id="loading">
+            <i class="fas fa-cog fa-spin" style="font-size: 40px; margin-bottom: 20px;"></i>
+            <p>RE-CONFIGURING NEURAL EXAM...</p>
+        </div>
+
+        <div id="content-display">
+            <div style="text-align: center; margin-top: 150px; color: #333;">
+                <i class="fas fa-brain" style="font-size: 60px; margin-bottom: 20px;"></i>
+                <h2 style="font-family: 'Orbitron';">SELECT A MODE TO BEGIN</h2>
+                <p>Choose from the left panel to generate chapter-wise questions.</p>
+            </div>
+        </div>
+
+        <div id="answer-key-wrapper" class="answer-box">
+            <h2>--- ANSWER KEY ---</h2>
+            <div id="key-content"></div>
+        </div>
+        
+        <button id="master-reveal-btn" class="reveal-btn" style="display:none;" onclick="showAnswers()">REVEAL NEURAL ANSWERS</button>
+    </div>
+
+<script>
+    async function startTest(type) {
+        // UI Updates
+        document.querySelectorAll('.nav-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('btn-' + type).classList.add('active');
+        document.getElementById('content-display').style.display = 'none';
+        document.getElementById('master-reveal-btn').style.display = 'none';
+        document.getElementById('answer-key-wrapper').style.display = 'none';
+        document.getElementById('loading').style.display = 'block';
+
+        const examText = sessionStorage.getItem('exam_text');
+
+        try {
+            const resp = await fetch('/api/generate-exam', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ text: examText, type: type })
+            });
+            const data = await resp.json();
+            
+            // Split questions from answers
+            const parts = data.result.split('--- ANSWER KEY ---');
+            
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content-display').style.display = 'block';
+            document.getElementById('content-display').innerHTML = marked.parse(parts[0]);
+            
+            if(parts[1]) {
+                document.getElementById('key-content').innerHTML = marked.parse(parts[1]);
+                document.getElementById('master-reveal-btn').style.display = 'block';
+            }
+
+            // Scroll to top
+            document.querySelector('.main-view').scrollTop = 0;
+
+        } catch (e) {
+            alert("Connection lost. Please try again.");
+            document.getElementById('loading').style.display = 'none';
+        }
+    }
+
+    function showAnswers() {
+        document.getElementById('answer-key-wrapper').style.display = 'block';
+        document.getElementById('answer-key-wrapper').scrollIntoView();
+    }
+</script>
+</body>
+</html>

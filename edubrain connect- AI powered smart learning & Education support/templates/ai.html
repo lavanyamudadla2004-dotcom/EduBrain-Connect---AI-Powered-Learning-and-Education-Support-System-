@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Quiz - AU Quiz Portal</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Poppins:wght@400;700&display=swap');
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: url("https://img.freepik.com/free-vector/dark-hexagonal-background-with-gradient-color_79603-1409.jpg?semt=ais_hybrid&w=740") no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.8rem;
+      background: linear-gradient(90deg, #00f2fe, #4facfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .quiz-container {
+      background: rgba(0, 0, 0, 0.75);
+      border-radius: 20px;
+      padding: 30px;
+      width: 100%;
+      max-width: 800px;
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+      animation: fadeIn 1s ease;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .options label {
+      background: rgba(255,255,255,0.1);
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .options label:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .options input[type="radio"] {
+      display: none;
+    }
+
+    .options input[type="radio"]:checked + span {
+      background: rgba(0, 255, 255, 0.2);
+      border: 2px solid #00f2fe;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .controls button, .controls a {
+      padding: 12px 20px;
+      font-weight: bold;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      background: linear-gradient(to right, #00f2fe, #4facfe);
+      color: #000;
+      transition: 0.3s;
+      text-decoration: none;
+    }
+
+    .controls button:hover, .controls a:hover {
+      transform: scale(1.05);
+      background: linear-gradient(to right, #4facfe, #00f2fe);
+    }
+
+    .result {
+      font-size: 1.3rem;
+      margin-top: 30px;
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 15px;
+      display: none;
+    }
+
+    #certificate {
+      display: none;
+      margin-top: 30px;
+      background: #fff;
+      color: #000;
+      font-family: 'Poppins', sans-serif;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 850px;
+      animation: fadeInScale 1.5s ease forwards;
+      border: 5px double #4facfe;
+      background-image: linear-gradient(to right, #e0f7fa , #f1f8e9);
+    }
+    #certificate img {
+      width: 200px;
+      margin-bottom:20px;
+    }
+
+    #certificate h1 {
+      font-size: 2.2rem;
+      color: #333;
+      margin-bottom:10px;
+    }
+
+    #certificate h2 {
+      font-size: 1.5rem;
+      color: #111;
+      margin: 5px 0;
+    }
+
+    #certificate p {
+      font-size: 1.1rem;
+      color:#222;
+      margin: 5px 0;
+    }
+
+    #downloadBtn {
+      display: none;
+      margin-top: 20px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInScale {
+      0% { opacity: 0; transform: scale(0.7); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 600px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      h2 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>Artificial Intelligence - Quiz</h2>
+  <div class="quiz-container" id="quizContainer">
+    <div id="questionContainer"></div>
+    <div class="controls">
+      <button id="prevBtn">Previous</button>
+      <button id="nextBtn">Next</button>
+      <button id="submitBtn" style="display:none;">Submit</button>
+    </div>
+    <div class="result" id="resultBox"></div>
+    <div id="certificate"></div>
+    <button id="downloadBtn">Download Certificate</button>
+  </div>
+
+  <script>
+    const questions = [
+      { question: "1. Who is considered the father of Artificial Intelligence?", options: ["Alan Turing", "John McCarthy", "Geoffrey Hinton", "Andrew Ng"], answer: 1 },
+      { question: "2. What is the full form of AI?", options: ["Automatic Intelligence", "Artificially Integrated", "Artificial Intelligence", "Advanced Interpretation"], answer: 2 },
+      { question: "3. Which algorithm is used in decision-making processes?", options: ["Naive Bayes", "Minimax", "K-means", "A*"], answer: 1 },
+      { question: "4. What is the Turing Test used for?", options: ["Testing memory", "Testing computer vision", "Testing machine intelligence", "Testing performance"], answer: 2 },
+      { question: "5. What type of learning is reinforcement learning?", options: ["Supervised", "Unsupervised", "Self-supervised", "Trial and error"], answer: 3 },
+      { question: "6. Which language is most commonly used in AI today?", options: ["C++", "Python", "Java", "R"], answer: 1 },
+      { question: "7. Which of these is a popular AI framework?", options: ["TensorFlow", "WordPress", "Xcode", "Unreal Engine"], answer: 0 },
+      { question: "8. Which component of AI deals with enabling machines to see?", options: ["Speech recognition", "Computer vision", "Natural language processing", "Cognition"], answer: 1 },
+      { question: "9. What is the goal of Natural Language Processing?", options: ["Image recognition", "Speech synthesis", "Understanding human language", "Game development"], answer: 2 },
+      { question: "10. AlphaGo was developed by?", options: ["Google AI", "Facebook AI", "OpenAI", "DeepMind"], answer: 3 },
+      { question: "11. In AI, what is knowledge representation?", options: ["Data storage", "Storing images", "Storing rules and facts", "Learning to code"], answer: 2 },
+      { question: "12. Which technique is used to mimic brain neurons?", options: ["Decision Trees", "Neural Networks", "SVM", "Genetic Algorithms"], answer: 1 },
+      { question: "13. What does ‘heuristic’ mean in AI?", options: ["A rule of thumb", "A dataset", "A decision tree", "A neural node"], answer: 0 },
+      { question: "14. What does Deep Learning focus on?", options: ["Shallow data", "Small models", "High-dimensional data using deep neural networks", "Database systems"], answer: 2 },
+      { question: "15. Which AI term is used for game-playing agents?", options: ["Actors", "Reinforcers", "Agents", "Players"], answer: 2 }
+    ];
+
+    let currentQuestion = 0;
+    const userAnswers = new Array(questions.length).fill(null);
+
+    const questionContainer = document.getElementById("questionContainer");
+    const resultBox = document.getElementById("resultBox");
+
+    function loadQuestion(index) {
+      const q = questions[index];
+      let html = `<div class="question">${q.question}</div><div class="options">`;
+      q.options.forEach((opt, i) => {
+        const checked = userAnswers[index] === i ? 'checked' : '';
+        html += `<label><input type="radio" name="option" value="${i}" ${checked} onclick="saveAnswer(${i})"/><span>${opt}</span></label>`;
+      });
+      html += '</div>';
+      questionContainer.innerHTML = html;
+      updateButtons();
+    }
+
+    function saveAnswer(val) {
+      userAnswers[currentQuestion] = val;
+    }
+
+    function updateButtons() {
+      document.getElementById("prevBtn").style.display = currentQuestion === 0 ? "none" : "inline-block";
+      document.getElementById("nextBtn").style.display = currentQuestion === questions.length - 1 ? "none" : "inline-block";
+      document.getElementById("submitBtn").style.display = currentQuestion === questions.length - 1 ? "inline-block" : "none";
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        loadQuestion(currentQuestion);
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        loadQuestion(currentQuestion);
+      }
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", () => {  
+      for (let i = 0; i < userAnswers.length; i++) {  
+        if (userAnswers[i] === null) {  
+          alert(`Please answer question ${i + 1} before submitting.`);  
+          currentQuestion = i;  
+          loadQuestion(i);  
+          return;  
+        }  
+      }  
+      let name = prompt("Enter your name for the certificate:");
+      if (!name) name = "Anonymous";
+      let score = 0;
+      userAnswers.forEach((ans, i) => {
+        if (ans === questions[i].answer) score++;
+      });
+
+      const grade = score >= 13 ? 'A+' : score >= 10 ? 'A' : score >= 7 ? 'B' : score >= 5 ? 'C' : 'F';
+
+      resultBox.style.display = "block";
+      resultBox.innerHTML = `<p><strong>Quiz Completed!</strong></p><p>Score: ${score} / ${questions.length}</p><p>Grade: <strong>${grade}</strong></p><h3 style="margin-top:20px;">Correct Answers:</h3>`;
+      questions.forEach((q, i) => {
+        const correct = q.options[q.answer];
+        const userAns = userAnswers[i] !== null ? q.options[userAnswers[i]] : "Not Answered";
+        const isCorrect = userAnswers[i] === q.answer;
+        resultBox.innerHTML += `
+          <div style="margin-top: 10px; padding: 10px; background: ${isCorrect ? '#00800040' : '#ff000040'}; border-radius: 10px;">
+            <strong>Q${i + 1}: ${q.question}</strong><br/>
+            Your Answer: ${userAns}<br/>
+            Correct Answer: ${correct}
+          </div>`;
+      });
+
+      questionContainer.style.display = "none";
+      document.querySelector(".controls").style.display = "none";
+
+      const certDiv = document.getElementById("certificate");
+      certDiv.innerHTML = `
+      <img src="andhra.jpg" alt="AU Logo">
+        <h1>Certificate of Achievement</h1>
+        <h2>Artificial Intelligence</h2>
+        <p>This is to certify that</p>
+        <h2>${name}</h2>
+        <p>has successfully completed the AI Quiz</p>
+        <p>Score: <strong>${score}/${questions.length}</strong></p>
+        <p>Grade: <strong>${grade}</strong></p>
+        <p style="margin-top: 20px; font-size: 1rem;">Date: ${new Date().toLocaleDateString()}</p>
+        <p style="margin-top:30px;">Presented By Andhra University CSE Quiz Portal</p>`;
+      certDiv.style.display = "block";
+      document.getElementById("downloadBtn").style.display = "inline-block";
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      html2canvas(document.getElementById("certificate")).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'AI_Certificate.png';
+        link.href = canvas.toDataURL();
+        link.click();
+      });
+    });
+
+    loadQuestion(currentQuestion);
+  </script>
+  <button onclick="window.location.href='/subjects'">
+    Back to Subjects
+</button>
+</body>
+</html>

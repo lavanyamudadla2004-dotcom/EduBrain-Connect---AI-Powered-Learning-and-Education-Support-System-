@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cloud Computing Quiz - AU Quiz Portal</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Poppins:wght@400;700&display=swap');
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQUzb_VSFnjr5FVNUGZZjmBoST0H_iQm0FwQ&s") no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.8rem;
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .quiz-container {
+      background: rgba(0, 0, 0, 0.75);
+      border-radius: 20px;
+      padding: 30px;
+      width: 100%;
+      max-width: 800px;
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+      animation: fadeIn 1s ease;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .options label {
+      background: rgba(255,255,255,0.1);
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .options label:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .options input[type="radio"] {
+      display: none;
+    }
+
+    .options input[type="radio"]:checked + span {
+      background: rgba(0, 200, 255, 0.3);
+      border: 2px solid #00c6ff;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .controls button, .controls a {
+      padding: 12px 20px;
+      font-weight: bold;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      background: linear-gradient(to right, #00c6ff, #0072ff);
+      color: #000;
+      transition: 0.3s;
+      text-decoration: none;
+    }
+
+    .controls button:hover, .controls a:hover {
+      transform: scale(1.05);
+    }
+
+    .result {
+      font-size: 1.3rem;
+      margin-top: 30px;
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 15px;
+      display: none;
+    }
+
+    #certificate {
+      display: none;
+      margin-top: 30px;
+      padding: 50px 30px;
+      border-radius: 30px;
+      text-align: center;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #e0f7fa, #80deea);
+      box-shadow: 0 0 40px rgba(255,255,255,0.5);
+      color: #000;
+      max-width: 700px;
+      animation: fadeInScale 1.5s ease forwards;
+    }
+    #certificate img {
+      width: 200px;
+      margin-bottom:20px;
+    }
+
+    #certificate h1 {
+      font-size: 2.6rem;
+      margin-bottom: 10px;
+      color: #222;
+    }
+
+    #certificate h2 {
+      font-size: 2rem;
+      color: #0072ff;
+    }
+
+    #certificate p {
+      font-size: 1.2rem;
+      margin: 8px 0;
+    }
+
+    #downloadBtn {
+      display: none;
+      margin-top: 20px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInScale {
+      0% { opacity: 0; transform: scale(0.7); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 600px) {
+      .options {
+        grid-template-columns: 1fr;
+      }
+
+      h2 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h2>Cloud Computing - Quiz</h2>
+  <div class="quiz-container" id="quizContainer">
+    <div id="questionContainer"></div>
+    <div class="controls">
+      <button id="prevBtn">Previous</button>
+      <button id="nextBtn">Next</button>
+      <button id="submitBtn" style="display:none;">Submit</button>
+    </div>
+    <div class="result" id="resultBox"></div>
+    <div id="certificate"></div>
+    <button id="downloadBtn">Download Certificate</button>
+  </div>
+
+  <script>
+    const questions = [
+      { question: "1. What does IaaS stand for?", options: ["Internet as a Service", "Infrastructure as a Service", "Instance as a Service", "Interface as a Service"], answer: 1 },
+      { question: "2. Which of the following is a cloud deployment model?", options: ["Grid", "Mesh", "Hybrid", "Cluster"], answer: 2 },
+      { question: "3. SaaS provides:", options: ["Virtual machines", "Storage", "Software over the internet", "Firewall"], answer: 2 },
+      { question: "4. Which company offers AWS?", options: ["Google", "Amazon", "Microsoft", "IBM"], answer: 1 },
+      { question: "5. What does PaaS stand for?", options: ["Platform as a Service", "Program as a Service", "Protocol as a Service", "Port as a Service"], answer: 0 },
+      { question: "6. Which is a benefit of cloud computing?", options: ["Limited scalability", "High maintenance", "On-demand resources", "Local hosting"], answer: 2 },
+      { question: "7. What is the cloud service by Microsoft called?", options: ["GCP", "Azure", "AWS", "Bluemix"], answer: 1 },
+      { question: "8. Which is not a cloud service model?", options: ["SaaS", "DaaS", "IaaS", "PaaS"], answer: 1 },
+      { question: "9. Which protocol is used for secure web access in cloud?", options: ["FTP", "HTTP", "SSH", "HTTPS"], answer: 3 },
+      { question: "10. What is virtualization in cloud?", options: ["Backup", "Creating virtual resources", "Encryption", "Storage"], answer: 1 },
+      { question: "11. Who manages resources in public cloud?", options: ["Client", "Company IT team", "Cloud provider", "User"], answer: 2 },
+      { question: "12. Which tool is used for cloud resource orchestration?", options: ["Notepad", "Terraform", "Paint", "CMD"], answer: 1 },
+      { question: "13. What is multitenancy?", options: ["One user per server", "Shared resources among users", "Multiple clouds together", "None of these"], answer: 1 },
+      { question: "14. What is auto-scaling?", options: ["Manual increase of storage", "Automatic adjusting of resources", "Code debugging", "Data sorting"], answer: 1 },
+      { question: "15. Which is an example of SaaS?", options: ["Google Docs", "Docker", "Amazon EC2", "VMWare"], answer: 0 }
+    ];
+
+    let currentQuestion = 0;
+    const userAnswers = new Array(questions.length).fill(null);
+
+    const questionContainer = document.getElementById("questionContainer");
+    const resultBox = document.getElementById("resultBox");
+
+    function loadQuestion(index) {
+      const q = questions[index];
+      let html = `<div class="question">${q.question}</div><div class="options">`;
+      q.options.forEach((opt, i) => {
+        const checked = userAnswers[index] === i ? 'checked' : '';
+        html += `<label><input type="radio" name="option" value="${i}" ${checked} onclick="saveAnswer(${i})"/><span>${opt}</span></label>`;
+      });
+      html += '</div>';
+      questionContainer.innerHTML = html;
+      updateButtons();
+    }
+
+    function saveAnswer(val) {
+      userAnswers[currentQuestion] = val;
+    }
+
+    function updateButtons() {
+      document.getElementById("prevBtn").style.display = currentQuestion === 0 ? "none" : "inline-block";
+      document.getElementById("nextBtn").style.display = currentQuestion === questions.length - 1 ? "none" : "inline-block";
+      document.getElementById("submitBtn").style.display = currentQuestion === questions.length - 1 ? "inline-block" : "none";
+    }
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        loadQuestion(currentQuestion);
+      }
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        loadQuestion(currentQuestion);
+      }
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", () => {  
+      for (let i = 0; i < userAnswers.length; i++) {  
+        if (userAnswers[i] === null) {  
+          alert(`Please answer question ${i + 1} before submitting.`);  
+          currentQuestion = i;  
+          loadQuestion(i);  
+          return;  
+        }  
+      }  
+      let name = prompt("Enter your name for the certificate:");
+      if (!name) name = "Anonymous";
+      let score = 0;
+      userAnswers.forEach((ans, i) => {
+        if (ans === questions[i].answer) score++;
+      });
+
+      const grade = score >= 13 ? 'A+' : score >= 10 ? 'A' : score >= 7 ? 'B' : score >= 5 ? 'C' : 'F';
+
+      resultBox.style.display = "block";
+      resultBox.innerHTML = `<p><strong>Quiz Completed!</strong></p><p>Score: ${score} / ${questions.length}</p><p>Grade: <strong>${grade}</strong></p><h3 style="margin-top:20px;">Correct Answers:</h3>`;
+      questions.forEach((q, i) => {
+        const correct = q.options[q.answer];
+        const userAns = userAnswers[i] !== null ? q.options[userAnswers[i]] : "Not Answered";
+        const isCorrect = userAnswers[i] === q.answer;
+        resultBox.innerHTML += `
+          <div style="margin-top: 10px; padding: 10px; background: ${isCorrect ? '#00800040' : '#ff000040'}; border-radius: 10px;">
+            <strong>Q${i + 1}: ${q.question}</strong><br/>
+            Your Answer: ${userAns}<br/>
+            Correct Answer: ${correct}
+          </div>`;
+      });
+
+      questionContainer.style.display = "none";
+      document.querySelector(".controls").style.display = "none";
+
+      const certDiv = document.getElementById("certificate");
+      certDiv.innerHTML = `
+      <img src="andhra.jpg" alt="AU Logo">
+        <h1>Certificate of Achievement</h1>
+        <h2>Cloud Computing</h2>
+        <p>This is to certify that</p>
+        <h2>${name}</h2>
+        <p>has successfully completed the Cloud Computing Quiz</p>
+        <p>Score: <strong>${score}/${questions.length}</strong></p>
+        <p>Grade: <strong>${grade}</strong></p>
+        <p style="margin-top: 20px;">Date: ${new Date().toLocaleDateString()}</p>
+        <p style="margin-top:30px;font-weight:bold;">Presented By Andhra University CSE Quiz Portal</p>`;
+      certDiv.style.display = "block";
+      document.getElementById("downloadBtn").style.display = "inline-block";
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      html2canvas(document.getElementById("certificate")).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'Cloud_Computing_Certificate.png';
+        link.href = canvas.toDataURL();
+        link.click();
+      });
+    });
+
+    loadQuestion(currentQuestion);
+  </script>
+
+  <button onclick="window.location.href='/subjects'">
+    Back to Subjects
+</button>
+</body>
+</html>

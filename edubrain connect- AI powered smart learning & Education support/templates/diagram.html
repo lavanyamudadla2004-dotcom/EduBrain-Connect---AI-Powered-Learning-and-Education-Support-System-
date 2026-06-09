@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syllabus Intelligence | Elite Experience</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #6366f1;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body, html {
+            height: 100%;
+            background: #000;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* Full Screen Background Image */
+        #mainDisplay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: contain; /* Changed to contain so diagrams aren't cropped */
+            background-repeat: no-repeat;
+            background-position: center right 5%; /* Push image to the right to leave space for text */
+            transition: background-image 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+            background-color: #000;
+        }
+
+        /* Dark Overlay for Text Readability */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(to right, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+            z-index: 2;
+        }
+
+        /* Content Area */
+        .ui-layer {
+            position: relative;
+            z-index: 10;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 8%;
+        }
+
+        .header {
+            position: absolute;
+            top: 40px;
+            left: 8%;
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .info-box {
+            max-width: 550px;
+        }
+
+        .info-box h1 {
+            font-size: 4.5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            font-weight: 800;
+            letter-spacing: -3px;
+        }
+
+        .info-box p {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        /* Navigation Controls */
+        .nav-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-dot {
+            padding: 18px 35px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 16px;
+            cursor: pointer;
+            backdrop-filter: blur(20px);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .nav-dot:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-5px);
+        }
+
+        .nav-dot.active {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+            transform: scale(1.05);
+        }
+
+        .unlock-btn {
+            position: absolute;
+            bottom: 60px;
+            right: 8%;
+            padding: 22px 60px;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 20px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4);
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .unlock-btn:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 25px 50px rgba(99, 102, 241, 0.6);
+        }
+
+        /* SQL Gate Modal */
+        .sql-gate {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(15px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sql-panel {
+            width: 500px;
+            background: #0a0a0a;
+            padding: 50px;
+            border-radius: 40px;
+            border: 1px solid var(--border);
+            text-align: center;
+            box-shadow: 0 0 100px rgba(99, 102, 241, 0.2);
+        }
+
+        .sql-panel h2 { font-size: 2rem; margin-bottom: 10px; }
+
+        .sql-input {
+            width: 100%;
+            background: #111;
+            border: 1px solid #333;
+            border-radius: 15px;
+            color: #4ade80;
+            font-size: 1.2rem;
+            padding: 20px;
+            outline: none;
+            margin-top: 25px;
+            font-family: 'Courier New', Courier, monospace;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .sql-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .hint {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: #444;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .node {
+    width: 100%;
+    aspect-ratio: 1;
+    background: #0a0a0a;
+    border: 1px solid #1a1a1a;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.node:hover { border-color: #333; }
+
+.node-start { 
+    background: var(--accent) !important; 
+    box-shadow: 0 0 15px var(--accent);
+    border: none;
+}
+
+.node-end { 
+    background: #4ade80 !important; 
+    box-shadow: 0 0 15px #4ade80;
+    border: none;
+}
+
+.node-wall { 
+    background: #ff5f56 !important; 
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.node-path { 
+    background: rgba(99, 102, 241, 0.3); 
+    border-color: var(--accent);
+}
+#success-screen {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.95);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    border: 2px solid #4ade80;
+    animation: glitch-appear 0.3s ease-out;
+}
+
+@keyframes glitch-appear {
+    0% { opacity: 0; transform: scale(1.1); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.glitch-text {
+    color: #4ade80;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 10px;
+    text-shadow: 0 0 20px #4ade80;
+    font-family: monospace;
+}
+    </style>
+</head>
+<body>
+
+    <div id="mainDisplay"></div>
+    <div class="overlay"></div>
+
+    <div class="ui-layer">
+        <div class="header">SYLLABUS.VISION</div>
+
+        <div class="info-box">
+            <h1 id="vTitle">Mind Map</h1>
+            <p id="vDesc">Exploring the deep neural connections within your curriculum modules. Every node represents a core learning objective parsed through AI.</p>
+            
+            <div class="nav-controls">
+                <div class="nav-dot active" onclick="switchImage('mindmap')">MIND MAP</div>
+                <div class="nav-dot" onclick="switchImage('flowchart')">FLOWCHART</div>
+                <div class="nav-dot" onclick="switchImage('tree')">HIERARCHY</div>
+            </div>
+        </div>
+
+        <button class="unlock-btn" onclick="openGate()">AUTHORIZE SYSTEM</button>
+    </div>
+
+    <div class="sql-gate" id="sqlGate">
+    <div class="sql-panel" style="width: 550px; background: #000; border: 1px solid var(--accent); border-radius: 8px; padding: 25px; position: relative; box-shadow: 0 0 50px rgba(99, 102, 241, 0.2);">
+        <div id="success-screen">
+        <div class="glitch-text">ACCESS_GRANTED</div>
+        <p style="color: #4ade80; font-size: 10px; margin-top: 15px; font-family: monospace;">
+            ENCRYPTION BYPASSED... REDIRECTING TO SECURE_NODE
+        </p>
+    </div>
+        <div style="display: flex; justify-content: space-between; font-family: monospace; font-size: 10px; color: var(--accent); margin-bottom: 15px;">
+            <span>PROTOCOL: NETWORK_BYPASS_v4.2</span>
+            <span>OS: LUMINA_KERNEL</span>
+        </div>
+
+        <p style="font-size: 11px; color:white; margin-bottom: 15px; font-family: 'Plus Jakarta Sans';">
+            TASK: Route the data packet (Blue) to the Exit Port (Green). Avoid Firewall Nodes (Red).
+        </p>
+
+        <div id="network-grid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; background: rgba(255,255,255,0.02); padding: 15px; border-radius: 4px; border: 1px solid #111;">
+        </div>
+
+        <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <div id="game-status" style="font-family: monospace; font-size: 11px; color: #444;">WAITING_FOR_INPUT...</div>
+            <button onclick="document.getElementById('sqlGate').style.display='none'" style="background: transparent; border: none; color: #333; font-size: 10px; cursor: pointer; letter-spacing: 1px;">TERMINATE</button>
+        </div>
+    </div>
+</div>
+
+    <script>
+        const gallery = {
+            'mindmap': {
+                title: 'Mind Map',
+                desc: 'Exploring conceptual clusters. This AI-generated map connects foundational theories with advanced implementation strategies.',
+                url: 'https://images.zapnito.com/users/625121/posters/d64a446e-cb47-47a0-b735-7d7333b43113_large.jpeg'
+            },
+            'flowchart': {
+                title: 'Flowchart',
+                desc: 'A procedural roadmap of your semester. Follow the logic gates to understand prerequisites and module dependencies.',
+                url: 'https://venngage-wordpress.s3.amazonaws.com/uploads/2023/03/Project-Workflow-Chart.png'
+            },
+            'tree': {
+                title: 'Hierarchy',
+                desc: 'A surgical top-down decomposition. From course objectives down to granular sub-topics and practical lab sessions.',
+                url: 'https://www.syncfusion.com/blogs/wp-content/uploads/2023/09/Build-Multi-Parent-Hierarchical-Trees-with-Angular-Diagram-Library-1.png'
+            }
+        };
+
+        function switchImage(key) {
+            const display = document.getElementById('mainDisplay');
+            const title = document.getElementById('vTitle');
+            const desc = document.getElementById('vDesc');
+            
+            display.style.backgroundImage = `url('${gallery[key].url}')`;
+            title.innerText = gallery[key].title;
+            desc.innerText = gallery[key].desc;
+
+            // Handle button states
+            document.querySelectorAll('.nav-dot').forEach(dot => {
+                dot.classList.remove('active');
+                if(dot.innerText.replace(' ', '').toLowerCase().includes(key)) {
+                    dot.classList.add('active');
+                }
+            });
+        }
+
+        // Initialize
+        switchImage('mindmap');
+
+        let currentPos = 0;
+let endPos = 48;
+let walls = [];
+
+function openGate() {
+    document.getElementById('sqlGate').style.display = 'flex';
+    initNetworkGame();
+}
+
+function initNetworkGame() {
+    const grid = document.getElementById('network-grid');
+    const status = document.getElementById('game-status');
+    grid.innerHTML = '';
+    walls = [];
+    currentPos = 0; // Top-left
+    endPos = 48;    // Bottom-right
+    status.innerText = "PACKET_IDLE";
+    status.style.color = "#444";
+
+    // Generate 49 nodes (7x7 grid)
+    for (let i = 0; i < 49; i++) {
+        const node = document.createElement('div');
+        node.className = 'node';
+        node.id = `node-${i}`;
+
+        // Randomly place walls (obstacles) - avoid start and end
+        if (i !== currentPos && i !== endPos && Math.random() < 0.25) {
+            node.classList.add('node-wall');
+            walls.push(i);
+        }
+
+        if (i === currentPos) node.classList.add('node-start');
+        if (i === endPos) node.classList.add('node-end');
+
+        node.onclick = () => movePacket(i);
+        grid.appendChild(node);
+    }
+}
+
+function movePacket(index) {
+    const status = document.getElementById('game-status');
+    const isAdjacent = [1, -1, 7, -7].includes(index - currentPos);
+    const isWrapAround = (currentPos % 7 === 0 && index === currentPos - 1) || 
+                         (currentPos % 7 === 6 && index === currentPos + 1);
+
+    if (isAdjacent && !isWrapAround && !walls.includes(index)) {
+        document.getElementById(`node-${currentPos}`).classList.remove('node-start');
+        document.getElementById(`node-${currentPos}`).classList.add('node-path');
+        
+        currentPos = index;
+        document.getElementById(`node-${currentPos}`).classList.add('node-start');
+
+        // TASK COMPLETE LOGIC
+        if (currentPos === endPos) {
+            showSuccess();
+        }
+    }
+}
+
+function showSuccess() {
+    const successDiv = document.getElementById('success-screen');
+    successDiv.style.display = 'flex'; // Success screen ni chupistundi
+    
+    // Koncham "System Loading" sound effect la visual change
+    let dots = "";
+    const interval = setInterval(() => {
+        dots = dots.length >= 3 ? "" : dots + ".";
+        successDiv.querySelector('p').innerText = "ENCRYPTION BYPASSED" + dots;
+    }, 400);
+
+    // 2 seconds tharvatha page redirect avthundi
+    setTimeout(() => {
+        clearInterval(interval);
+        window.location.href = "/visual_studio";
+    }, 2500);
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduConnect Aid | Support Relay</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg-black: #080808;
+            --card-gray: #111111;
+            --accent-blue: #007AFF; 
+            --accent-glow: rgba(0, 122, 255, 0.4);
+            --text-dim: #888888;
+            --border-white: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-black);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .scan-line {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            opacity: 0.2;
+            animation: scan 4s linear infinite;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            border-bottom: 1px solid var(--border-white);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .brand {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: -1px;
+        }
+
+        .brand span { color: var(--accent-blue); }
+
+        /* UPDATED PHOTO SIZE */
+        .operator-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: rgba(255,255,255,0.03);
+            padding: 12px 25px;
+            border-radius: 100px;
+            border: 1px solid var(--border-white);
+        }
+
+        .operator-photo {
+            width: 100px; 
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-blue);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .dashboard-grid {
+    max-width: 1400px;
+    margin: 40px auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* Responsive columns */
+    gap: 30px;
+    padding: 0 40px;
+}
+
+        .project-brief {
+            grid-column: span 3;
+            background: linear-gradient(145deg, #111, #080808);
+            border: 1px solid var(--border-white);
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .project-brief h1 {
+            font-size: 2.2rem;
+            margin: 0 0 20px 0;
+            background: linear-gradient(to right, #fff, var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .project-brief p {
+            color: #bbb;
+            line-height: 1.8;
+            font-size: 1.1rem;
+            max-width: 90%;
+        }
+
+        .info-tags {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .tag {
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--accent-blue);
+            padding: 6px 15px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(0, 122, 255, 0.2);
+        }
+
+        .module-card {
+            background: var(--card-gray);
+            border: 1px solid var(--border-white);
+            border-radius: 24px;
+            padding: 40px;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .module-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .icon-wrapper {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            color: var(--accent-blue);
+        }
+
+        .module-card h2 {
+            font-size: 1.5rem;
+            margin: 0 0 15px 0;
+            font-weight: 600;
+        }
+
+        .module-card p {
+            color: var(--text-dim);
+            line-height: 1.6;
+            margin-bottom: 30px;
+            flex-grow: 1;
+        }
+
+        .action-link {
+            font-weight: 700;
+            color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #34C759;
+            margin-bottom: 10px;
+            display: block;
+        }
+        nav a:hover {
+    text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+    transform: scale(1.05);
+    transition: 0.3s;
+}
+
+/* Ensure the operator info doesn't shrink */
+.operator-info {
+    flex-shrink: 0;
+}
+    </style>
+</head>
+<body>
+
+    <div class="scan-line"></div>
+
+    <nav>
+        <div class="brand">EDU<span>CONNECT</span>.RELAY</div>
+        <div style="display: flex; align-items: center; gap: 30px;">
+        <a href="/donors_hall" onclick="startTransition(event, '/donors_hall')" style="text-decoration: none; color: #a855f7; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-trophy"></i> DONORS HALL
+        </a>
+        <a href="/dashboard" onclick="startTransition(event, '/dashboard')" class="nav-link terminate-link" style="text-decoration: none; color: #ff3b30; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+    <i class="fas fa-power-off"></i> TERMINATE SESSION
+</a>
+        
+        <div class="operator-info">
+            <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-dim);"><b><u>USER:</u></b></span>
+            <img id="operator-photo-img" src="" alt="Verified User" class="operator-photo">
+            <span id="operator-status" style="width: 8px; height: 8px; background: #34C759; border-radius: 50%;"></span>
+        </div>
+        
+    </nav>
+
+    <div class="dashboard-grid">
+        
+        <section class="project-brief">
+            <span class="ai-status">● STATUS: ACTIVE</span>
+            <h1>Smart Donation & Support System</h1>
+            <p>
+                EduConnect Aid is an intelligent bridge designed to eliminate educational inequality. By leveraging AI-driven matching, we connect students in need with verified donors of textbooks, electronics, and study materials. Our platform ensures every resource finds its way to a learner who needs it most, reducing waste and fostering a supportive global academic community.
+            </p>
+            <div class="info-tags">
+                <div class="tag"><i class="fas fa-shield-alt"></i> ID Verified Security</div>
+                <div class="tag"><i class="fas fa-brain"></i> AI Priority Matching</div>
+            </div>
+        </section>
+        <a href="/analytics" class="module-card" style="border-color: #FF9500; background: linear-gradient(145deg, #1a1200, #111);">
+    <div class="icon-wrapper" style="color: #FF9500;"><i class="fas fa-chart-line"></i></div>
+    <h2>Campus Insights</h2>
+    <p>View real-time resource demand and supply analytics. Monitor critical shortages and surplus alerts across campus.</p>
+    <div class="action-link" style="color: #FF9500;">Open Dashboard <i class="fas fa-arrow-right"></i></div>
+</a>
+
+        <a href="/donor" class="module-card" onclick="startTransition(event, '/donor')">
+            <div class="icon-wrapper"><i class="fas fa-hand-holding-heart"></i></div>
+            <h2>Donor Initiative</h2>
+            <p>List your items (Laptops, Books, Stationery) for verification. Earn reputation points and track impact.</p>
+            <div class="action-link">Contribute Resources <i class="fas fa-arrow-right"></i></div>
+        </a>
+        
+
+        <a href="/student" class="module-card">
+            <div class="icon-wrapper"><i class="fas fa-user-graduate"></i></div>
+            <h2>Student Request</h2>
+            <p>Apply for specific educational support. Our system connects you with available donors in real-time.</p>
+            <div class="action-link">Submit Request <i class="fas fa-arrow-right"></i></div>
+        </a>
+
+        <a href="verification_ledger" class="module-card">
+            <div class="icon-wrapper"><i class="fas fa-network-wired"></i></div>
+            <h2>Verification Ledger</h2>
+            <p>Access the transparent log of all matched pairs. Verify identity proofs and monitor the exchange.</p>
+            <div class="action-link">Audit Connections <i class="fas fa-arrow-right"></i></div>
+        </a>
+        
+        
+
+    </div>
+
+    <script>
+        window.onload = function() {
+            const storedPhoto = localStorage.getItem('userPhoto');
+            const photoElement = document.getElementById('operator-photo-img');
+
+            if (storedPhoto) {
+                photoElement.src = storedPhoto;
+            } else {
+                photoElement.src = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
+            }
+        };
+    </script>
+    <script>
+        function startTransition(event, url) {
+            event.preventDefault();
+    // Add a "fade-out" effect to the body
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+    
+            setTimeout(() => {
+                window.location.href = url;
+            }, 500);
+        }
+    </script>
+</body>
+</html>

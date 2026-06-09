@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduBridge - Login/Register</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+ <style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+/* ===============================
+   1. BODY BACKGROUND
+================================ */
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e293b, #0b1120);
+    overflow: hidden;
+    color: #e5e7eb;
+}
+
+/* Decorative circles */
+.circle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99,102,241,0.35), transparent);
+    filter: blur(60px);
+    animation: float 12s ease-in-out infinite;
+}
+
+.circle:nth-child(1) {
+    width: 260px;
+    height: 260px;
+    top: 10%;
+    left: 8%;
+}
+
+.circle:nth-child(2) {
+    width: 320px;
+    height: 320px;
+    bottom: 12%;
+    right: 6%;
+    animation-delay: 3s;
+}
+
+@keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+/* ===============================
+   2. MAIN CONTAINER
+================================ */
+.split-container {
+    width: 1000px;
+    height: 650px;
+    display: flex;
+    border-radius: 24px;
+    overflow: hidden;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.7);
+    position: relative;
+    z-index: 2;
+}
+
+/* ===============================
+   3. LEFT INFO PANE
+================================ */
+.info-pane {
+    width: 40%;
+    padding: 50px 45px;
+    background: linear-gradient(160deg, #0b1120, #111827);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid rgba(255,255,255,0.08);
+}
+
+.info-pane i {
+    font-size: 3rem;
+    color: #facc15;
+    margin-bottom: 15px;
+}
+
+.info-pane h1 {
+    font-size: 2.8rem;
+    margin: 0 0 15px;
+    color: #e5e7eb;
+    letter-spacing: 1px;
+}
+
+.info-pane p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #cbd5f5;
+    margin-bottom: 25px;
+}
+
+.info-pane p i {
+    font-size: 0.9rem;
+    color: #facc15;
+    margin-right: 6px;
+}
+
+/* ===============================
+   4. FORM PANE
+================================ */
+.form-pane {
+    width: 60%;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Sliding wrapper */
+.form-wrapper {
+    width: 200%;
+    height: 100%;
+    display: flex;
+    transition: transform 0.8s ease;
+}
+
+.split-container.register .form-wrapper {
+    transform: translateX(-50%);
+}
+
+/* Each form box */
+.form-box {
+    width: 50%;
+    padding: 45px 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.form-box h2 {
+    margin-bottom: 30px;
+    font-size: 1.9rem;
+    color: #e5e7eb;
+    letter-spacing: 1px;
+}
+
+/* ===============================
+   5. INPUTS
+================================ */
+.input-group {
+    position: relative;
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.input-group i {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    transform: translateY(-50%);
+    color: #818cf8;
+    font-size: 0.95rem;
+}
+
+input, select {
+    width: 100%;
+    padding: 14px 14px 14px 45px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: #020617;
+    color: #e5e7eb;
+    font-size: 0.95rem;
+    outline: none;
+    transition: 0.3s;
+}
+
+input::placeholder {
+    color: #94a3b8;
+}
+
+input:focus, select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 12px rgba(99,102,241,0.6);
+}
+
+/* ===============================
+   6. BUTTONS
+================================ */
+.submit-btn {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #facc15, #eab308);
+    color: #1e293b;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 10px 25px rgba(250,204,21,0.4);
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(250,204,21,0.6);
+}
+
+/* ===============================
+   7. SWITCH LINKS
+================================ */
+.switch-link {
+    margin-top: 22px;
+    font-size: 0.9rem;
+    color: #cbd5f5;
+}
+
+.switch-link a {
+    color: #facc15;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.switch-link a:hover {
+    text-decoration: underline;
+}
+/* ===============================
+   BACK BUTTON STYLE
+================================ */
+.back-home-btn {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    z-index: 10;
+    color: #cbd5f5;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: 0.3s;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 10px 18px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
+}
+
+.back-home-btn:hover {
+    background: rgba(99, 102, 241, 0.2);
+    color: #fff;
+    transform: translateX(-5px);
+}
+
+.back-home-btn i {
+    font-size: 0.8rem;
+}
+
+</style>
+
+
+</head>
+<body>
+    <a href="/" class="back-home-btn">
+        <i class="fas fa-arrow-left"></i> Back to Home
+    </a>
+
+    <div class="circle"></div>
+    <div class="circle"></div>
+
+    <div class="split-container" id="splitContainer">
+        
+        <div class="info-pane">
+            <i class="fas fa-graduation-cap" style="font-size: 3em; color: #1abc9c; margin-bottom: 10px;"></i>
+            <h1>EduBridge</h1>
+            <p>
+                Connecting generous donors with deserving students to bridge the financial gap in education. 
+                Your future starts here. Join our community of giving and learning.
+            </p>
+            <p style="font-size: 0.9em; margin-bottom: 0;">
+                <i class="fas fa-check-circle"></i> Seamless Donor/Student Matching<br>
+                <i class="fas fa-check-circle"></i> Secure Transactions<br>
+                <i class="fas fa-check-circle"></i> Transparent Progress Tracking
+            </p>
+        </div>
+
+        <div class="form-pane">
+            
+           
+
+            <div class="form-wrapper">
+                
+                <div class="form-box form-login">
+                    <h2>USER LOGIN</h2>
+                    <form id="login-form">
+
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" placeholder="Email ID" required>
+                        </div>
+
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" placeholder="Password" required>
+                        </div>
+
+                       
+                        
+                        <button type="submit" class="submit-btn">LOGIN</button>
+                    </form>
+
+                    <p class="switch-link">
+                        New user? <a href="#" id="show-register">Register Here</a>
+                    </p>
+                </div>
+
+                <div class="form-box form-register">
+                    <h2>CREATE ACCOUNT</h2>
+                    <form id="register-form">
+                        
+                        <div class="input-group">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" placeholder="Email ID" required>
+                        </div>
+
+                        <div class="input-group">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" placeholder="Password" required>
+                        </div>
+                        
+                        <div class="input-group">
+                            <i class="fas fa-user-alt"></i>
+                            <input type="text" placeholder="Full Name" required>
+                        </div>
+
+                        
+                        
+                        <div class="input-group">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" placeholder="Phone Number" required>
+                        </div>
+
+                        <button type="submit" class="submit-btn">REGISTER</button>
+                    </form>
+
+                    <p class="switch-link">
+                        Already have an account? <a href="#" id="show-login">Login Here</a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // =======================================================
+    // 6. JAVASCRIPT FOR SLIDE EFFECT AND API CALLS (UPDATED FOR PORT 8000)
+    // =======================================================
+    // Define the base URL of the Python server
+    const BASE_URL = 'http://127.0.0.1:8000';
+
+
+    // =======================================================
+    // 6. JAVASCRIPT FOR SLIDE EFFECT AND API CALLS (FIXED)
+    // =======================================================
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const splitContainer = document.getElementById('splitContainer');
+        const showRegisterLink = document.getElementById('show-register');
+        const showLoginLink = document.getElementById('show-login');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+
+        // --- Helper Function for Form Switching ---
+        function switchForm(isRegister) {
+            if (isRegister) {
+                splitContainer.classList.add('register');
+            } else {
+                splitContainer.classList.remove('register');
+            }
+        }
+        showRegisterLink.addEventListener('click', (e) => { e.preventDefault(); switchForm(true); });
+        showLoginLink.addEventListener('click', (e) => { e.preventDefault(); switchForm(false); });
+
+        // --- API Submission Handler ---
+        async function submitForm(path, data) {
+            try {
+                const response = await fetch(path, { // Path is relative to the server
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    if (result.redirect) {
+                        // SUCCESSFUL LOGIN: Go to /dashboard
+                        window.location.href = result.redirect; 
+                    } else {
+                        // SUCCESSFUL REGISTRATION
+                        alert(result.message || "Registration Successful!");
+                        switchForm(false); // Move user to login screen
+                    }
+                } else {
+                    // ERROR: Show the specific error message from Python
+                    alert(result.message || "An error occurred. Please try again.");
+                }
+
+            } catch (error) {
+                alert('Connection error. Is the Flask server running?');
+                console.error('Fetch error:', error);
+            }
+        }
+
+        // --- 1. Login Form Submission ---
+        loginForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const data = {
+                email: this.querySelector('input[type="email"]').value,
+                password: this.querySelector('input[type="password"]').value
+                 
+            };
+            submitForm('/api/login', data);
+        });
+
+        // --- 2. Registration Form Submission ---
+        registerForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const data = {
+                email: this.querySelector('input[placeholder="Email ID"]').value,
+                password: this.querySelector('input[placeholder="Password"]').value,
+                full_name: this.querySelector('input[placeholder="Full Name"]').value,
+               
+                phone_number: this.querySelector('input[placeholder="Phone Number"]').value
+            };
+            submitForm('/api/register', data);
+        });
+    });
+    </script>
+</body>
+</html>

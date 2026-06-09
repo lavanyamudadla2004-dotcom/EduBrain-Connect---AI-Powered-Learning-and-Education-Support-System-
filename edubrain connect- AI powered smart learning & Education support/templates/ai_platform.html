@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Intelligence Engine | EduBridge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap');
+
+        :root {
+            --accent-mint: #66FFD9;
+            --accent-indigo: #6366f1;
+            --bg-deep: #050505;
+            --card-glass: rgba(20, 20, 20, 0.8);
+            --border-glass: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            background: var(--bg-deep);
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(102, 255, 217, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(102, 255, 217, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        .main-shell {
+            width: 95vw; height: 85vh; max-width: 1400px;
+            background: var(--card-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Sidebar Sections */
+        .col-identity, .col-tools {
+            padding: 30px 20px;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+        .col-identity { border-right: 1px solid var(--border-glass); overflow-y: auto; align-items: center;}
+        .col-tools { border-left: 1px solid var(--border-glass); gap: 12px; }
+
+        .col-workspace {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .id-badge {
+            width: 130px; height: 130px;
+            border-radius: 50%;
+            padding: 4px;
+            border: 2px solid var(--accent-mint);
+            object-fit: cover;
+            margin-bottom: 15px;
+        }
+
+        /* --- Usage Meter UI --- */
+        .usage-container {
+            width: 100%;
+            max-width: 450px;
+            margin-bottom: 25px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 15px;
+            padding: 15px;
+        }
+        .usage-header {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Orbitron';
+            font-size: 10px;
+            margin-bottom: 8px;
+            color: #888;
+            letter-spacing: 1px;
+        }
+        .usage-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #111;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .usage-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-indigo), var(--accent-mint));
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(102, 255, 217, 0.3);
+        }
+
+        /* --- History Archive --- */
+        .history-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-glass);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #ccc;
+            width: 100%;
+            box-sizing: border-box;
+            transition: 0.2s;
+        }
+        .history-item:hover { border-color: var(--accent-mint); background: rgba(102, 255, 217, 0.05); color: #fff; }
+        .history-item i { color: var(--accent-mint); }
+
+        .workspace-header h1 {
+            font-family: 'Orbitron';
+            background: linear-gradient(to right, #fff, var(--accent-mint));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .drop-zone {
+            width: 100%; max-width: 500px; height: 200px;
+            border: 1px dashed rgba(255,255,255,0.2);
+            border-radius: 20px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; background: rgba(255,255,255,0.02);
+            transition: 0.3s;
+        }
+        .drop-zone:hover { border-color: var(--accent-mint); background: rgba(102, 255, 217, 0.05); }
+
+        .tool-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-glass);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex; align-items: center; gap: 15px;
+            cursor: pointer; color: #bbb; text-align: left;
+            transition: 0.3s;
+        }
+        .tool-btn:hover { border-color: var(--accent-mint); color: #fff; transform: translateX(-5px); }
+        .tool-btn i { color: var(--accent-mint); font-size: 18px; }
+
+        .btn-primary-action {
+            margin-top: auto;
+            background: var(--accent-indigo);
+            color: white; border: none; padding: 18px; border-radius: 12px;
+            font-family: 'Orbitron'; font-weight: bold;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer;
+        }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 1000;
+            justify-content: center; align-items: center; pointer-events: none;
+        }
+        .modal-content {
+            background: #0c0c0c; border: 1px solid var(--accent-mint); padding: 40px; 
+            border-radius: 24px; max-width: 850px; width: 90%; max-height: 85vh; 
+            overflow-y: auto; position: relative; pointer-events: auto;
+            box-shadow: 0 0 60px rgba(0,0,0,1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<div class="main-shell">
+    <div class="col-identity">
+        <img id="persistedPhoto" class="id-badge" src="placeholder.jpg">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <p style="font-weight: 600; margin: 0; letter-spacing: 0.5px;">User</p>
+           
+        </div>
+
+        <div style="width:100%; border-top: 1px solid var(--border-glass); padding-top: 15px;">
+            <p style="font-family:'Orbitron'; font-size:10px; color:var(--accent-mint); margin-bottom:12px; letter-spacing: 1px;">REPORT ARCHIVE</p>
+            <div id="history-list"></div>
+        </div>
+        
+        <button onclick="window.location.href='/dashboard'" style="background:none; border:none; color:#66FFD9; margin-top:auto; cursor:pointer; font-size: 12px;"><i class="fas fa-power-off"></i> TERMINATE</button>
+    </div>
+
+    <div class="col-workspace">
+        <div class="workspace-header">
+            <h1>NEURAL ENGINE</h1>
+            <p style="color: #66FFD9; margin-bottom: 20px;">Upload material to initiate logic synthesis.</p>
+        </div>
+
+        <div class="usage-container">
+            <div class="usage-header">
+                <span>DAILY USED QUOTA</span>
+                <span id="quota-text">0 / 22 USED</span>
+            </div>
+            <div class="usage-bar-bg">
+                <div id="usage-bar" class="usage-bar-fill"></div>
+            </div>
+            <p id="quota-warning" style="font-size: 9px; color: #66FFD9; margin-top: 10px; text-align: center; font-family: 'Orbitron';"></p>
+        </div>
+
+        <div class="drop-zone" onclick="triggerUpload()">
+            <i class="fas fa-microchip" style="font-size: 40px; color: var(--accent-mint); margin-bottom: 15px;"></i>
+            <p id="file-status" style="font-weight: 600; color: #aaa;">Click to Inject PDF Data</p>
+            <input type="file" id="fileInput" accept=".pdf" style="display: none;" onchange="handleFile()">
+        </div>
+    </div>
+
+    <div class="col-tools">
+        <p style="font-family: 'Orbitron'; font-size: 11px; color: var(--accent-mint); letter-spacing: 1px;">AVAILABLE MODULES</p>
+        
+        <div class="tool-btn" onclick="runAnalysis('summary')"><i class="fas fa-bolt"></i> <div><b>Summary</b><br><small style="font-size: 10px; color: #66FFD9;">Logic core</small></div></div>
+        <div class="tool-btn" onclick="runAnalysis('terms')"><i class="fas fa-brain"></i> <div><b>Term Analysis</b><br><small style="font-size: 10px; color: #66FFD9;">Definitions</small></div></div>
+        <div class="tool-btn" onclick="runAnalysis('concept_map')"><i class="fas fa-diagram-project"></i> <div><b>Concept Map</b><br><small style="font-size: 10px; color: #66FFD9;">Relational graph</small></div></div>
+        <div class="tool-btn" onclick="runAnalysis('diagrams')"><i class="fas fa-project-diagram"></i> <div><b>Get Diagrams</b><br><small style="font-size: 10px; color: #66FFD9;">Visual flow</small></div></div>
+        <div class="tool-btn" onclick="launchAssessment()" style="border-color: #ffaa00; background: rgba(255, 170, 0, 0.05);">
+        <i class="fas fa-graduation-cap" style="color: #ffaa00;"></i> 
+        <div><b>Neural Exam</b><br><small style="font-size: 10px; color: #66FFD9;">MCQs & Grading</small></div>
+    </div>
+
+        <button class="btn-primary-action" onclick="window.location.href='/subjects'">
+            <span>QUIZ ARENA</span><i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+</div>
+
+<div id="resultModal" class="modal-overlay">
+    <div class="modal-content">
+        <i class="fas fa-times" onclick="closeModal()" style="position:absolute; right:20px; top:20px; cursor:pointer; color: #66FFD9;"></i>
+        <div id="modalBody"></div>
+        <div id="continueContainer" style="display:none; gap:15px; margin-top:25px;">
+            <button onclick="continueAnalysis()" class="tool-btn" style="flex:1; justify-content: center;"><i class="fas fa-sync"></i> Continue Generating</button>
+            <button id="pdfBtn" onclick="downloadAsPDF()" class="tool-btn" style="flex:1; border-color:var(--accent-indigo); justify-content: center;"><i class="fas fa-file-pdf"></i> Download Master PDF</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const MAX_UPLOADS = 20; // SET TO 22 AS REQUESTED
+    let currentFile = null;
+
+    window.onload = function() {
+        const photo = localStorage.getItem('userPhoto');
+        if(photo) document.getElementById('persistedPhoto').src = photo;
+        updateUsageUI();
+        loadHistory();
+    }
+
+    function getUploadStats() {
+        const today = new Date().toDateString();
+        let stats = JSON.parse(localStorage.getItem('eb_usage_v2') || '{}');
+        if (stats.date !== today) {
+            stats = { date: today, count: 0 };
+            localStorage.setItem('eb_usage_v2', JSON.stringify(stats));
+        }
+        return stats;
+    }
+
+    function updateUsageUI() {
+        const stats = getUploadStats();
+        const percent = (stats.count / MAX_UPLOADS) * 100;
+        document.getElementById('usage-bar').style.width = percent + "%";
+        document.getElementById('quota-text').innerText = `${stats.count} / ${MAX_UPLOADS} USED`;
+        
+        if(stats.count >= MAX_UPLOADS) {
+            document.getElementById('quota-warning').innerText = "DAILY LIMIT REACHED. SYSTEM LOCKED.";
+            document.getElementById('quota-warning').style.color = "#ff4d4d";
+        } else {
+            document.getElementById('quota-warning').innerText = `${MAX_UPLOADS - stats.count} NEURAL LINKS REMAINING TODAY`;
+            document.getElementById('quota-warning').style.color = "#666";
+        }
+    }
+
+    function triggerUpload() {
+        const stats = getUploadStats();
+        if(stats.count >= MAX_UPLOADS) {
+        // Change the message below to be more accurate
+            alert("Daily Neural Quota reached. Please wait a few minutes for the AI bridge to reset or try again tomorrow.");
+            return;
+        }
+        document.getElementById('fileInput').click();
+    }
+
+    function handleFile() {
+        const input = document.getElementById('fileInput');
+        if(input.files[0]) {
+            currentFile = input.files[0];
+            document.getElementById('file-status').innerText = "READY: " + currentFile.name;
+            document.getElementById('file-status').style.color = "var(--accent-mint)";
+            
+            // Increment Usage
+            const stats = getUploadStats();
+            stats.count++;
+            localStorage.setItem('eb_usage_v2', JSON.stringify(stats));
+            updateUsageUI();
+        }
+    }
+
+    function closeModal() { document.getElementById('resultModal').style.display = 'none'; }
+
+    async function runAnalysis(task) {
+    if (!currentFile) return alert("Please upload a PDF first.");
+    
+    document.getElementById('resultModal').style.display = 'flex';
+    const body = document.getElementById('modalBody');
+    
+    // Clear previous results if starting a new primary task (Optional)
+    // body.innerHTML = ""; 
+
+    const loaderId = "L-" + Date.now();
+    body.innerHTML += `<div id="${loaderId}" style="text-align:center; padding:30px; color:var(--accent-mint);">
+        <i class="fas fa-circle-notch fa-spin"></i> Synthesizing ${task.replace('_',' ')} Module...
+    </div>`;
+
+    const formData = new FormData();
+    formData.append('file', currentFile);
+    formData.append('task', task);
+
+    try {
+        const resp = await fetch('/api/analyze-pdf', { method: 'POST', body: formData });
+        const data = await resp.json();
+        
+        document.getElementById(loaderId).remove();
+
+        // CHECK: If the AI failed to return content, show a warning
+        if (!data.result || data.result.trim().length < 5) {
+            body.innerHTML += `<div style="color:#ffaa00; padding:10px; border:1px solid #444; margin-top:10px;">
+                <i class="fas fa-exclamation-triangle"></i> The Neural Engine returned an empty response for this module. 
+                Please try clicking the button again.
+            </div>`;
+        } else {
+            // SUCCESS: Render the Markdown result
+            body.innerHTML += `
+                <div style="border-top:1px solid #222; margin-top:30px; padding-top:10px;">
+                    <h2 style="font-family:Orbitron; font-size:16px; color:var(--accent-mint);">[ ${task.toUpperCase()} ]</h2>
+                    <div class="markdown-content">${marked.parse(data.result)}</div>
+                </div>`;
+        }
+        
+        document.getElementById('continueContainer').style.display = 'flex';
+        
+    } catch (e) { 
+        if(document.getElementById(loaderId)) document.getElementById(loaderId).remove();
+        body.innerHTML += "<div style='color:#ff4d4d; padding:20px;'>❌ Neural Link Interrupted: Server connection lost.</div>"; 
+    }
+}
+    async function continueAnalysis() {
+        const body = document.getElementById('modalBody');
+        const lastText = body.innerText;
+        const loaderId = "C-" + Date.now();
+        body.innerHTML += `<div id="${loaderId}" style="text-align:center; padding:20px; color:var(--accent-mint);"><i class="fas fa-sync fa-spin"></i> Expanding Neural Stream...</div>`;
+
+        const formData = new FormData();
+        formData.append('file', currentFile);
+        formData.append('task', 'continue');
+        formData.append('last_content', lastText);
+
+        try {
+            const resp = await fetch('/api/analyze-pdf', { method: 'POST', body: formData });
+            const data = await resp.json();
+            document.getElementById(loaderId).remove();
+            body.innerHTML += `<div>${marked.parse(data.result)}</div>`;
+        } catch (e) { document.getElementById(loaderId).remove(); }
+    }
+
+    async function downloadAsPDF() {
+    const { jsPDF } = window.jspdf;
+    const btn = document.getElementById('pdfBtn');
+    const modalBody = document.getElementById('modalBody');
+    
+    if (!modalBody || modalBody.innerText.trim().length < 10) return;
+
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ARCHIVING...';
+    
+    try {
+        const doc = new jsPDF('p', 'pt', 'a4');
+        const margin = 40;
+        const pageWidth = doc.internal.pageSize.width - (margin * 2);
+        const pageHeight = doc.internal.pageSize.height - margin;
+        let cursorY = 100;
+
+        // --- PDF Generation Logic ---
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(20);
+        doc.setTextColor(99, 102, 241);
+        doc.text("EduBridge Neural Report", margin, 50);
+        
+        doc.setFontSize(9); doc.setTextColor(120); doc.setFont("helvetica", "normal");
+        doc.text(`Generated: ${new Date().toLocaleString()}`, margin, 70);
+        doc.line(margin, 80, margin + pageWidth, 80);
+
+        const content = modalBody.innerText;
+        doc.setFontSize(11); doc.setTextColor(30);
+        const lines = doc.splitTextToSize(content, pageWidth);
+        
+        for (let i = 0; i < lines.length; i++) {
+            if (cursorY > pageHeight - 20) { 
+                doc.addPage();
+                cursorY = 50;
+            }
+            doc.text(lines[i], margin, cursorY);
+            cursorY += 16;
+        }
+
+        // --- THE STORAGE BRIDGE (FIXED) ---
+        // 1. Convert the generated PDF to a Base64 string
+        const pdfBase64 = doc.output('datauristring');
+        const fileName = `Neural_Report_${Date.now()}.pdf`;
+
+        // 2. Create the Report Object
+        const reportObj = {
+            id: Date.now(),
+            name: fileName,
+            data: pdfBase64, // This stores the actual PDF data
+            date: new Date().toLocaleDateString()
+        };
+
+        // 3. Save to LocalStorage array
+        let reports = JSON.parse(localStorage.getItem('eb_reports') || '[]');
+        reports.unshift(reportObj); // Put newest report at the top
+        
+        // Only keep the last 10 reports to prevent browser memory issues
+        if(reports.length > 10) reports.pop(); 
+        
+        localStorage.setItem('eb_reports', JSON.stringify(reports));
+
+        // 4. Update the Sidebar UI and Save File
+        loadHistory(); 
+        doc.save(fileName);
+        
+        btn.innerHTML = '<i class="fas fa-file-pdf"></i> Download Master PDF';
+        
+    } catch (err) {
+        console.error("Archive Error:", err);
+        btn.innerHTML = '❌ Archive Failed';
+    }
+}
+    function loadHistory() {
+    const list = document.getElementById('history-list');
+    const reports = JSON.parse(localStorage.getItem('eb_reports') || '[]');
+    list.innerHTML = ''; 
+
+    if (reports.length === 0) {
+        list.innerHTML = '<p style="font-size:10px; color:#444; text-align:center;">No archived reports.</p>';
+        return;
+    }
+
+    reports.forEach(report => {
+        const item = document.createElement('div');
+        item.className = "history-item";
+        item.style.display = "flex";
+        item.style.justifyContent = "space-between";
+        item.style.alignItems = "center";
+        
+        // Use a function to open the PDF instead of a direct link to prevent "Untitled"
+        item.innerHTML = `
+            <div onclick="openStoredPDF('${report.id}')" style="cursor:pointer; display:flex; align-items:center; gap:12px; flex:1; overflow:hidden;">
+                <i class="fas fa-file-pdf"></i>
+                <div style="overflow:hidden;">
+                    <div style="font-size:11px; font-weight:600; white-space:nowrap; text-overflow:ellipsis; color:#ccc;">${report.name}</div>
+                    <small style="color:#555; font-size:9px;">${report.date}</small>
+                </div>
+            </div>
+            <i class="fas fa-trash-alt" onclick="deleteReport(event, '${report.id}')" style="color:#444; cursor:pointer; padding:10px; transition:0.2s;"></i>
+        `;
+        list.appendChild(item);
+    });
+}
+    function openStoredPDF(id) {
+    const reports = JSON.parse(localStorage.getItem('eb_reports') || '[]');
+    const report = reports.find(r => r.id == id);
+    
+    if (report) {
+        // Remove the data URI header to get pure base64
+        const base64Data = report.data.split(',')[1];
+        const byteCharacters = atob(base64Data);
+        const byteNumbers = new Array(byteCharacters.length);
+        
+        for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: 'application/pdf' });
+        const fileURL = URL.createObjectURL(blob);
+        
+        // Open in new tab
+        window.open(fileURL, '_blank');
+    }
+}
+
+function deleteReport(event, id) {
+    event.stopPropagation(); // Prevents the PDF from opening when clicking delete
+    
+    if (confirm("Delete this neural report from archive?")) {
+        let reports = JSON.parse(localStorage.getItem('eb_reports') || '[]');
+        // Filter out the report with the matching ID
+        reports = reports.filter(r => r.id != id);
+        
+        // Update LocalStorage
+        localStorage.setItem('eb_reports', JSON.stringify(reports));
+        
+        // Refresh the sidebar
+        loadHistory();
+    }
+}
+    async function launchAssessment() {
+    // 1. Validation: Ensure a file is actually present in memory
+    if (!currentFile) {
+        alert("SYSTEM ERROR: No PDF detected. Please upload a file to the Neural Engine first.");
+        return;
+    }
+    
+    // 2. UI Feedback: Change button to a loading state
+    const btn = document.querySelector('.tool-btn[onclick="launchAssessment()"]');
+    const originalContent = btn.innerHTML; // Save original look to restore on error
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <div><b>Extracting Text...</b><br><small style="font-size: 9px; color: #ffaa00;">Preparing Exam Portal</small></div>';
+    btn.style.pointerEvents = "none"; // Prevent double-clicking
+
+    // 3. Prepare Data for the Backend
+    const formData = new FormData();
+    formData.append('file', currentFile);
+    formData.append('task', 'summary'); // Using 'summary' task to trigger text extraction in app.py
+
+    try {
+        // 4. Send to Flask API
+        const resp = await fetch('/api/analyze-pdf', { 
+            method: 'POST', 
+            body: formData 
+        });
+        
+        if (!resp.ok) throw new Error("Server responded with an error");
+        
+        const data = await resp.json();
+        
+        // 5. Check if we actually got text back
+        const textToStore = data.raw_text || data.result;
+        
+        if (!textToStore || textToStore.includes("❌")) {
+            throw new Error("Could not extract readable text from this PDF.");
+        }
+
+        // 6. Store data in Session Storage (Persists through the page redirect)
+        // We store the text, not the file, to avoid the 5MB localstorage limit
+        sessionStorage.setItem('exam_text', textToStore); 
+        sessionStorage.setItem('exam_filename', currentFile.name);
+        
+        // 7. Redirect to the Assessment Portal
+        window.location.href = '/assessment';
+
+    } catch (e) {
+        console.error("Assessment Launch Error:", e);
+        alert("Neural Link Failed: " + e.message);
+        
+        // Restore button state so user can try again
+        btn.innerHTML = originalContent;
+        btn.style.pointerEvents = "auto";
+    }
+}
+</script>
+</body>
+</html>

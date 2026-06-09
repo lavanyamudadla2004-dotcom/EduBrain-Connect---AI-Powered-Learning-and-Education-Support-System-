@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduBridge AI – The Perfect Education Ecosystem</title>
+    
+    <style>
+        /* --- FONT AND COLOR PALETTE --- */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600;700&display=swap');
+        @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css'); 
+
+        :root {
+            --color-dark-main: #0B0B0B; 
+            --color-accent-mint: #66FFD9; /* AI Color */
+            --color-accent-gold: #FFC000; /* Support Color */
+            --color-text: #F8F8F8; 
+            --color-card-bg: rgba(18, 18, 18, 0.95);
+            --color-subtle-dark: #151515;
+            --color-glass-dark: rgba(255, 255, 255, 0.05);
+            --shadow-mint: 0 0 20px rgba(102, 255, 217, 0.5);
+            --shadow-gold: 0 0 20px rgba(255, 192, 0, 0.5);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            color: var(--color-text);
+            overflow-y: auto; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; 
+            text-align: center;
+        }
+
+        /* --- DYNAMIC BACKGROUND & GRID (Improved Visuals) --- */
+        .animated-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: radial-gradient(circle at center, #1C1C1C 0%, #080808 100%);
+        }
+        
+        .background-grid {
+            position: fixed; 
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            background-image: 
+                linear-gradient(to right, rgba(102, 255, 217, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(102, 255, 217, 0.05) 1px, transparent 1px);
+            background-size: 80px 80px;
+            pointer-events: none;
+        }
+
+        /* --- MAIN CONTAINER - Futuristic Look --- */
+        .dashboard-container {
+            position: relative;
+            z-index: 10;
+            padding: 70px 60px;
+            max-width: 1300px;
+            width: 90%;
+            margin: 40px 0; 
+            background: var(--color-card-bg); 
+            border: 1px solid var(--color-glass-dark); 
+            box-shadow: 0 0 100px rgba(102, 255, 217, 0.15), 0 15px 50px rgba(0, 0, 0, 0.7); 
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            transform-style: preserve-3d;
+        }
+
+        .main-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5em;
+            font-weight: 900;
+            color: var(--color-accent-mint);
+            text-shadow: var(--shadow-mint);
+            margin: 0 0 10px 0;
+            letter-spacing: 5px;
+        }
+
+        .tagline {
+            font-size: 1.5em;
+            font-weight: 400;
+            margin-bottom: 60px;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .cta-button {
+            padding: 18px 50px;
+            font-size: 1.3em;
+            font-weight: 700;
+            border: 3px solid var(--color-accent-gold);
+            border-radius: 50px;
+            background: linear-gradient(45deg, rgba(255, 192, 0, 0.1), rgba(255, 192, 0, 0)); 
+            color: var(--color-accent-gold); 
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: var(--shadow-gold);
+            margin-bottom: 70px;
+        }
+
+        .cta-button:hover {
+            background: var(--color-accent-gold);
+            color: var(--color-dark-main);
+            box-shadow: 0 0 40px var(--color-accent-gold);
+            transform: scale(1.08) translateY(-5px);
+        }
+
+        /* --- FEATURE CARDS - 3D Hover Effect --- */
+        .feature-cards {
+            display: flex;
+            justify-content: space-around;
+            gap: 50px;
+            perspective: 1000px; 
+        }
+        
+        .card {
+            flex: 1;
+            padding: 35px;
+            text-align: left;
+            border-radius: 12px;
+            background: var(--color-subtle-dark);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55), box-shadow 0.3s ease;
+            transform: translateZ(0);
+        }
+
+        .card:hover {
+            transform: translateZ(20px) rotateX(2deg) translateY(-10px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.9);
+        }
+
+        .card-ai { 
+            border-top: 5px solid var(--color-accent-mint); 
+            box-shadow: 0 0 20px rgba(102, 255, 217, 0.1);
+        }
+        .card-support { 
+            border-top: 5px solid var(--color-accent-gold); 
+            box-shadow: 0 0 20px rgba(255, 192, 0, 0.1);
+        }
+        
+        .card h3 {
+            font-size: 2em;
+            font-weight: 700;
+            margin-top: 0;
+            color: var(--color-text);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .card-ai h3 span { color: var(--color-accent-mint); text-shadow: 0 0 8px rgba(102, 255, 217, 0.8); }
+        .card-support h3 span { color: var(--color-accent-gold); text-shadow: 0 0 8px rgba(255, 192, 0, 0.8); }
+
+        .card ul {
+            list-style: none;
+            padding: 0;
+            font-size: 1em;
+            line-height: 2.5;
+            margin-top: 25px;
+        }
+        .card ul li {
+            position: relative;
+            padding-left: 25px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+        .card ul li::before {
+            content: "◆"; 
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+        .card-ai ul li::before { color: var(--color-accent-mint); }
+        .card-support ul li::before { content: "★"; color: var(--color-accent-gold); }
+        /* END FEATURE CARDS */
+
+        /* --- MODAL STYLES --- */
+        #abstract-modal, #selection-modal { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0, 0, 0, 0.95); z-index: 1000; justify-content: center; 
+            align-items: center; padding: 20px;
+        }
+        #abstract-modal > div, #selection-modal > div {
+            background: var(--color-subtle-dark); 
+            padding: 40px; 
+            border-radius: 15px; 
+            max-width: 650px; 
+            width: 90%; 
+            text-align: left; 
+            border: 1px solid var(--color-accent-mint);
+            box-shadow: 0 0 80px rgba(102, 255, 217, 0.4); 
+            color: var(--color-text);
+            backdrop-filter: blur(8px);
+        }
+        #abstract-modal h2, #selection-modal h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--color-accent-gold); 
+            border-bottom: 2px solid var(--color-accent-mint); 
+            padding-bottom: 15px; margin-top: 0;
+            text-shadow: 0 0 5px rgba(255, 192, 0, 0.5);
+        }
+        
+        /* --- MODULE SELECTION GRID --- */
+        .module-selection-grid {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+        
+        .module-select-button {
+            flex: 1;
+            padding: 40px 20px;
+            font-size: 1.2em;
+            font-weight: 700;
+            border-radius: 8px;
+            background: var(--color-card-bg);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            line-height: 1.4;
+            transform: perspective(1px) translateZ(0); 
+        }
+        
+        .module-select-button:hover {
+            transform: scale(1.05);
+            background: #252525;
+        }
+
+        .module-select-button i {
+            font-size: 3.5em;
+            margin-bottom: 18px;
+            transition: color 0.3s ease;
+        }
+
+        /* AI Button Specifics */
+        .module-select-button.ai-module {
+            border: 2px solid var(--color-accent-mint);
+            color: var(--color-text);
+            box-shadow: 0 0 15px rgba(102, 255, 217, 0.5);
+        }
+        .module-select-button.ai-module:hover {
+            box-shadow: 0 0 40px rgba(102, 255, 217, 1);
+        }
+        .module-select-button.ai-module i {
+            color: var(--color-accent-mint);
+        }
+
+        /* Support Button Specifics */
+        .module-select-button.support-module {
+            border: 2px solid var(--color-accent-gold);
+            color: var(--color-text);
+            box-shadow: 0 0 15px rgba(255, 192, 0, 0.5);
+        }
+        .module-select-button.support-module:hover {
+            box-shadow: 0 0 40px rgba(255, 192, 0, 1);
+        }
+        .module-select-button.support-module i {
+            color: var(--color-accent-gold);
+        }
+        /* END MODULE SELECTION STYLE */
+
+
+        /* --- MODULE PAGE TEMPLATE STYLES --- */
+        #module-page {
+            padding: 60px 50px;
+            max-width: 1000px;
+        }
+        
+        /* Photo Upload Styling - Enhanced */
+        #photo-upload-section {
+            margin: 50px auto; 
+            padding: 40px; 
+            border: 3px dashed; 
+            border-radius: 12px; 
+            max-width: 450px; 
+            background: rgba(0, 0, 0, 0.3);
+            transition: border-color 0.5s ease;
+        }
+        
+        #photo-upload-section label {
+            cursor: pointer; 
+            display: block; 
+            font-weight: 700; 
+            margin-bottom: 20px;
+            transition: color 0.5s ease;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+        
+        #photo-display-container {
+            border-radius: 50%; 
+            border: 4px solid; 
+            box-shadow: 0 0 20px; 
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+        
+        #access-module-btn {
+            padding: 15px 35px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            margin-top: 30px !important;
+            transition: all 0.4s ease;
+        }
+        
+        @keyframes photoFlash {
+            0% { transform: scale(0.9); box-shadow: 0 0 5px; }
+            50% { transform: scale(1.05); box-shadow: 0 0 40px; } 
+            100% { transform: scale(1); box-shadow: 0 0 20px; }
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-container { padding: 30px 20px; }
+            .main-title { font-size: 3em; }
+            .tagline { font-size: 1.2em; }
+            .feature-cards { flex-direction: column; gap: 30px; }
+            .module-selection-grid { flex-direction: column; }
+        }
+        /* Syllabus-Specific Theme (Purple) */
+   </style>
+</head>
+<body>
+
+    <div class="animated-background"></div>
+
+    <script>
+        // Particle generation script (Kept for visual effect)
+        for (let i = 0; i < 25; i++) {
+            let p = document.createElement("div");
+            p.className = "particle";
+            document.querySelector('.animated-background').appendChild(p); 
+        }
+    </script>
+
+   <div class="background-grid"></div>
+
+<div class="dashboard-container" id="dashboardContainer">
+    
+    <div style="margin-bottom: 20px; text-align: right; padding-right: 20px;">
+        <a href="/" style="color: #888; text-decoration: none; font-size: 0.9em;">
+        <i class="fas fa-chevron-left"></i> Home
+    </a>
+        <h2 style="font-family: 'Orbitron', sans-serif; font-size: 1.2em; color: var(--color-accent-gold);">
+            <i class="fas fa-user-shield"></i> WELCOME, {{ username }}
+        </h2>
+    </div>
+    <h1 class="main-title">EduBrain Connect AI</h1>
+    <p class="tagline">
+        **Bridging the Future:** A powerful, unified platform for **Intelligent Learning** and **Verified Resource Support**.
+    </p>
+        
+        <button class="cta-button" onclick="document.getElementById('abstract-modal').style.display='flex'">
+            Access Secure Portal
+        </button>
+
+        <div class="feature-cards" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;">
+    
+    <div class="card card-ai" style="flex: 1 1 300px;">
+        <h3><span>AI</span> Learning</h3>
+        <p>Advanced document synthesis engine for deep material comprehension.</p>
+        <ul>
+            <li>**Neural Summaries:** Concise extraction of core concepts.</li>
+            <li>**Knowledge Graphs:** Mapping of critical terms and links.</li>
+            <li>**Assessment Suite:** Auto-generated MCQs, Short & Long form queries.</li>
+        </ul>
+    </div>
+
+    <div class="card" style="border-top: 5px solid #BB86FC; flex: 1 1 300px;">
+        <h3 style="color: #BB86FC;">Instant<span> notes geneartion</span></h3>
+        <p>Structured curriculum intelligence derived from visual inputs.</p>
+        <ul>
+            <li>**Sabota Challenge:** Interactive error-detection training.</li>
+            <li>**Active Recall:** Dual-sided smart flashcards for retention.</li>
+            <li>**Lumina Mentor:** 24/7 AI liaison for real-time doubt resolution.</li>
+        </ul>
+    </div>
+
+    <div class="card" style="border-top: 5px solid #BB86FC; flex: 1 1 300px;">
+        <h3 style="color: #BB86FC;">Visual <span>representation</span></h3>
+        <p>Dynamic architectural rendering of complex syllabus structures.</p>
+        <ul>
+            <li>**Mind Maps:** Non-linear brainstorming visualizations.</li>
+            <li>**Process Flows:** Step-by-step logic flowcharts.</li>
+            <li>**Hierarchy Trees:** Categorical data stratification.</li>
+        </ul>
+    </div>
+
+    <div class="card" style="border-top: 5px solid #BB86FC; flex: 1 1 300px;">
+        <h3 style="color: #BB86FC;">Timed <span>Test</span></h3>
+        <p>Simulated high-stakes evaluation with integrated AI analytics.</p>
+        <ul>
+            <li>**Chrono-Metrics:** Time-pressured syllabus assessments.</li>
+            <li>**Elite Feedback:** AI-driven pedagogical coaching.</li>
+            <li>**Performance Data:** Live score and accuracy tracking.</li>
+        </ul>
+    </div>
+
+    <div class="card card-support" style="flex: 1 1 300px;">
+        <h3>Support <span>Relay</span></h3>
+        <p>A decentralized ecosystem connecting altruism with academic need.</p>
+        <ul>
+            <li>**Donor Hub:** Verified listing of educational resources.</li>
+            <li>**Smart Match:** Automated student-donor email integration.</li>
+            <li>**Campus Insights:** Transparency ledger for donation metrics.</li>
+        </ul>
+    </div>
+    
+</div>
+
+    </div>
+
+    <div id="abstract-modal">
+        <div>
+            <h2>ACCESS GATEWAY: EduBridge AI</h2>
+            <p>
+                Welcome to the leading platform for academic intelligence and charitable support. Authentication is required to utilize our cutting-edge modules.
+            </p>
+            <p style="font-size: 0.9em; color: var(--color-accent-mint);">
+                *Click 'Continue' to proceed to the secure module selection.*
+            </p>
+            <button onclick="openSelectionModalFromAbstract()" style="float: right; margin-top: 20px; background: var(--color-accent-mint); color: var(--color-dark-main); border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: 600;">
+                Continue to Portal
+            </button>
+            <button onclick="document.getElementById('abstract-modal').style.display='none'" style="float: right; margin-top: 20px; margin-right: 10px; background: transparent; color: var(--color-accent-mint); border: 1px solid var(--color-accent-mint); padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: 600;">
+                Cancel
+            </button>
+            <div style="clear: both;"></div>
+        </div>
+    </div>
+
+   <div id="selection-modal">
+    <div style="text-align: center; max-width: 1000px !important;">
+        <h2>Select Your Module</h2>
+        <div class="module-selection-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;">
+            
+            <button class="module-select-button ai-module" onclick="loadModule('ai')">
+                <i class="fas fa-brain"></i><br>AI Platform
+            </button>
+
+            <button class="module-select-button support-module" onclick="loadModule('support')">
+                <i class="fas fa-hands-helping"></i><br>Support Relay
+            </button>
+
+            <button class="module-select-button" style="border: 2px solid white; color: white;" onclick="loadSyllabusFeature('notes')">
+   <i class="fas fa-file-alt" style="color: #00D1FF;"></i><br>Syllabus Notes
+</button>
+
+<button class="module-select-button" style="border: 2px solid #BB86FC; color: white;" onclick="loadSyllabusFeature('visuals')">
+   <i class="fas fa-project-diagram" style="color: #66FFD9;"></i><br>Visual Diagrams
+</button>
+
+<button class="module-select-button" style="border: 2px solid #BB86FC; color: white;" onclick="loadSyllabusFeature('quiz')">
+   <i class="fas fa-stopwatch" style="color: #FF4D4D;"></i><br>Timed Quiz
+</button>
+        </div>
+        <button onclick="document.getElementById('selection-modal').style.display='none'" style="margin-top: 25px; background: transparent; border: 1px solid #444; color: #888; padding: 8px 15px; cursor: pointer;">Cancel</button>
+    </div>
+</div>
+
+    <div class="dashboard-container" id="module-page" style="display: none; position: relative; z-index: 10; padding: 60px 50px; max-width: 1000px; width: 90%; margin: 40px auto; background: var(--color-card-bg); border-radius: 12px; text-align: center; opacity: 0;">
+        
+        <h1 id="module-title" class="main-title" style="font-size: 3em; margin-bottom: 10px; font-family: 'Poppins', sans-serif;"></h1>
+        <p id="module-description" class="tagline" style="margin-bottom: 30px;"></p>
+
+        <div id="photo-upload-section">
+            <label for="photo-upload">
+                <span id="upload-text">📸 Upload Your Profile Photo to Enter</span>
+            </label>
+            <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+            
+            <div id="photo-display-container" style="height: 150px; width: 150px; margin: 25px auto 0; border-radius: 50%; border: 3px solid; overflow: hidden; display: none; box-shadow: 0 0 20px;">
+                <img id="uploaded-photo" src="" alt="Uploaded Photo" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            
+            <button id="access-module-btn" style="display: none;" class="cta-button">
+                Continue to Platform
+            </button>
+        </div>
+
+        <button id="back-to-overview-btn" onclick="goBackToDashboard()" style="background: transparent; color: #888; border: 1px solid #888; padding: 10px 20px; border-radius: 5px; cursor: pointer; transition: all 0.2s; margin-top: 30px;">
+            ← Back to Overview
+        </button>
+    </div>
+
+    <script>
+        let currentModuleColor = '';
+        let currentModuleType = '';
+
+        const dashboardContainer = document.getElementById('dashboardContainer');
+        const abstractModal = document.getElementById('abstract-modal');
+        const selectionModal = document.getElementById('selection-modal');
+        const modulePage = document.getElementById('module-page');
+        
+        const photoUpload = document.getElementById('photo-upload');
+        const uploadedPhoto = document.getElementById('uploaded-photo');
+        const photoDisplayContainer = document.getElementById('photo-display-container');
+        const uploadText = document.getElementById('upload-text');
+        const accessModuleBtn = document.getElementById('access-module-btn');
+        const photoUploadSection = document.getElementById('photo-upload-section');
+
+        function openSelectionModalFromAbstract() {
+            abstractModal.style.display = 'none';
+            selectionModal.style.display = 'flex';
+        }
+
+        // --- UPDATED: Redirects to dashboard.html ---
+        function logout() {
+            alert('Logging out...');
+            window.location.href = '/logout'; 
+        }
+
+        /**
+         * Handles navigation back to the main dashboard.
+         * If `doRedirect` is true, performs a real page redirect to dashboard.html.
+         * If false (default), performs a visual reset for the single-page demo.
+         * @param {boolean} doRedirect If true, performs a real page redirect.
+         */
+        function goBackToDashboard(doRedirect = false) {
+            if (doRedirect) {
+                // *** KEY CHANGE 1: REAL REDIRECT to dashboard.html ***
+                window.location.href = '/dashboard'; 
+                return;
+            }
+            
+            // Existing animation and state reset logic for internal visualization
+            modulePage.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            modulePage.style.opacity = 0;
+            modulePage.style.transform = 'translateY(50px)';
+            
+            setTimeout(() => {
+                modulePage.style.display = 'none';
+                dashboardContainer.style.display = 'block';
+                
+                // Reset internal state elements
+                uploadedPhoto.src = '';
+                photoDisplayContainer.style.display = 'none';
+                uploadText.textContent = '📸 Upload Your Profile Photo to Enter';
+                accessModuleBtn.style.display = 'none';
+                
+                // Restore original module page structure (since it was overwritten on success)
+                modulePage.innerHTML = `
+                    <h1 id="module-title" class="main-title" style="font-size: 3em; margin-bottom: 10px; font-family: 'Poppins', sans-serif;"></h1>
+                    <p id="module-description" class="tagline" style="margin-bottom: 30px;"></p>
+
+                    <div id="photo-upload-section">
+                        <label for="photo-upload">
+                            <span id="upload-text">📸 Upload Your Profile Photo to Enter</span>
+                        </label>
+                        <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+                        
+                        <div id="photo-display-container" style="height: 150px; width: 150px; margin: 25px auto 0; border-radius: 50%; border: 3px solid; overflow: hidden; display: none; box-shadow: 0 0 20px;">
+                            <img id="uploaded-photo" src="" alt="Uploaded Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        
+                        <button id="access-module-btn" style="display: none;" class="cta-button">
+                            Continue to Platform
+                        </button>
+                    </div>
+
+                    <button onclick="goBackToDashboard()" style="background: transparent; color: #888; border: 1px solid #888; padding: 10px 20px; border-radius: 5px; cursor: pointer; transition: all 0.2s; margin-top: 30px;">
+                        ← Back to Overview
+                    </button>
+                `;
+                
+                // Re-attach event listeners to the new photo upload elements
+                document.getElementById('photo-upload').addEventListener('change', handlePhotoUploadChange);
+                
+            }, 500); 
+        }
+        
+        // Extracted photo upload logic into a function for reuse on DOM reset
+        function handlePhotoUploadChange(event) {
+            const file = event.target.files[0];
+            const currentUploadedPhoto = document.getElementById('uploaded-photo');
+            const currentPhotoDisplayContainer = document.getElementById('photo-display-container');
+            const currentUploadText = document.getElementById('upload-text');
+            const currentAccessModuleBtn = document.getElementById('access-module-btn');
+            
+            if (file && currentUploadedPhoto && currentPhotoDisplayContainer && currentUploadText && currentAccessModuleBtn) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentUploadedPhoto.src = e.target.result;
+                    currentPhotoDisplayContainer.style.display = 'block';
+                    currentUploadText.textContent = 'Verification Photo Uploaded!';
+                    currentAccessModuleBtn.style.display = 'inline-block';
+                    
+                    // Apply dynamic color to the photo animation/border
+                    currentPhotoDisplayContainer.style.borderColor = currentModuleColor; 
+                    
+                    // Trigger the flash animation
+                    currentPhotoDisplayContainer.style.animation = 'none';
+                    void currentPhotoDisplayContainer.offsetWidth; 
+                    
+                    const dynamicShadow = currentModuleType === 'ai' 
+                        ? '0 0 40px rgba(102, 255, 217, 1)' 
+                        : '0 0 40px rgba(255, 192, 0, 1)';
+                    
+                    currentPhotoDisplayContainer.style.animation = `photoFlash 0.5s ease-in-out`;
+                    currentPhotoDisplayContainer.style.boxShadow = dynamicShadow;
+
+                    setTimeout(() => {
+                        const subtleShadow = currentModuleType === 'ai' 
+                            ? '0 0 20px rgba(102, 255, 217, 0.8)' 
+                            : '0 0 20px rgba(255, 192, 0, 0.8)';
+                        currentPhotoDisplayContainer.style.boxShadow = subtleShadow;
+                    }, 500);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Attach initial listener
+        photoUpload.addEventListener('change', handlePhotoUploadChange);
+
+        // --- Step 2 -> Step 3 (Module Load) ---
+        function loadModule(moduleType) {
+            selectionModal.style.display = 'none';
+            dashboardContainer.style.display = 'none';
+            
+            currentModuleType = moduleType; 
+            
+            let title, description, accentColor, shadowColor, successMessage, targetPage;
+
+            if (moduleType === 'ai') {
+                title = "AI LEARNING PLATFORM";
+                description = "Upload your photo to access the feature.";
+                accentColor = 'var(--color-accent-mint)';
+                shadowColor = 'rgba(102, 255, 217, 0.4)';
+                successMessage = "To the AI - Powered Learning.";
+                targetPage = '/ai_dashboard'; // CHANGE 1: Set correct AI route
+            } else {
+                title = "VERIFIED SUPPORT RELAY";
+                description = "Upload your photo to access the feature.";
+                accentColor = 'var(--color-accent-gold)';
+                shadowColor = 'rgba(255, 192, 0, 0.4)';
+                successMessage = "To Smart Donation System.";
+                targetPage = '/donation'; // CHANGE 2: Set correct Support route
+            }
+            
+            currentModuleColor = accentColor; 
+            
+            const moduleTitle = document.getElementById('module-title');
+            const moduleDescription = document.getElementById('module-description');
+            const currentAccessModuleBtn = document.getElementById('access-module-btn');
+            const currentUploadText = document.getElementById('upload-text');
+            const currentPhotoUploadSection = document.getElementById('photo-upload-section');
+            
+            if (moduleTitle) moduleTitle.textContent = title;
+            if (moduleDescription) moduleDescription.textContent = description;
+            
+            modulePage.style.border = `1px solid ${accentColor}`;
+            modulePage.style.boxShadow = `0 15px 50px ${shadowColor}`;
+            if (moduleTitle) moduleTitle.style.color = accentColor;
+            
+            if (currentUploadText && currentPhotoUploadSection && currentAccessModuleBtn) {
+                currentUploadText.style.color = accentColor;
+                currentPhotoUploadSection.style.borderColor = accentColor;
+                currentAccessModuleBtn.style.borderColor = accentColor;
+                currentAccessModuleBtn.style.color = accentColor;
+                currentAccessModuleBtn.style.boxShadow = `0 0 15px ${shadowColor}`;
+            }
+
+            if (currentAccessModuleBtn) {
+                currentAccessModuleBtn.onclick = function() {
+                    const currentUploadedPhoto = document.getElementById('uploaded-photo');
+                    if (currentUploadedPhoto && currentUploadedPhoto.src) {
+                        
+                        localStorage.setItem('userPhoto', currentUploadedPhoto.src);
+                        
+                        modulePage.innerHTML = `
+                            <h1 class="main-title" style="font-size: 3em; color: ${accentColor}; margin-bottom: 10px;">
+                                <i class="fas fa-check-circle"></i> WELCOME
+                            </h1>
+                            <p class="tagline" style="margin-bottom: 50px;">
+                                ${successMessage}
+                            </p>
+                            <img src="${currentUploadedPhoto.src}" style="width: 120px; height: 120px; border-radius: 50%; border: 4px solid ${accentColor}; object-fit: cover; margin-bottom: 30px; box-shadow: 0 0 30px ${shadowColor};">
+                            <p style="font-size: 1.2em; color: var(--color-text);">
+                                Your secure session has been initiated. Proceed to core functions.
+                            </p>
+                            <button class="cta-button" style="margin-bottom: 20px; background: ${accentColor}; color: var(--color-dark-main); border-color: ${accentColor}; box-shadow: 0 0 20px ${shadowColor};" 
+                                onclick="window.location.href='${targetPage}'"> PROCEED TO CORE
+                            </button>
+                            <button onclick="goBackToDashboard(true)" style="background: transparent; color: #888; border: 1px solid #888; padding: 10px 20px; border-radius: 5px; cursor: pointer; transition: all 0.2s; margin-top: 30px;">
+                                ← Back to Overview
+                            </button>
+                        `;
+                    } else {
+                        alert("Please upload a photo first to proceed!");
+                    }
+                };
+            }
+            
+            modulePage.style.display = 'block';
+            modulePage.style.transition = 'none';
+            modulePage.style.opacity = 0;
+            modulePage.style.transform = 'translateY(50px)';
+            
+            setTimeout(() => {
+                modulePage.style.transition = 'opacity 1s ease, transform 1s ease';
+                modulePage.style.opacity = 1;
+                modulePage.style.transform = 'translateY(0)';
+            }, 50); 
+        }
+
+
+        /**
+ * Redirects the user to the specific page for the syllabus tools,
+ * bypassing any photo upload or biometric verification.
+ */
+function loadSyllabusFeature(type) {
+    let targetPage = "";
+
+    switch(type) {
+        case 'notes':
+            // Change this from "/ai_platform" to your specific notes route
+            targetPage = "/lumina_notes"; 
+            break;
+        case 'visuals':
+            targetPage = "/diagram"; 
+            break;
+        case 'quiz':
+            targetPage = "/final_feature"; 
+            break;
+        default:
+            targetPage = "/dashboard";
+    }
+
+    window.location.href = targetPage;
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROJECT LUMINA | AI Syllabus Architect</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+
+        :root { --primary: #059669; --primary-dark: #064e3b; --bg-obsidian: #0f172a; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+
+        .hero-gradient { background: linear-gradient(135deg, var(--bg-obsidian) 0%, #1e293b 100%); border-bottom: 4px solid var(--primary); }
+        .bento-card { background: white; border: 1px solid #e2e8f0; border-radius: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+
+        /* Flashcard Logic */
+        .card-container { perspective: 1000px; height: 220px; }
+        .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; cursor: pointer; }
+        .card-container.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+            border-radius: 20px; text-align: center; border: 2px solid #f1f5f9;
+        }
+        .card-front { background: #ffffff; color: var(--bg-obsidian); font-weight: 700; box-shadow: inset 0 -4px 0 #10b981; }
+        .card-back { background: var(--primary); color: white; transform: rotateY(180deg); font-weight: 500; overflow-y: auto; }
+
+        /* Print/PDF Optimizations */
+        @media print {
+            body { background: white !important; }
+            .hero-gradient, aside, .pdf-fab, #status, #extra-tools, #flash-section { display: none !important; }
+            main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            .lg:col-span-8 { width: 100% !important; }
+            .bento-card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+            #output h1 { page-break-before: always; }
+        }
+
+        .pdf-fab { position: fixed; bottom: 30px; right: 30px; background: var(--bg-obsidian); color: white; padding: 18px 32px; border-radius: 50px; z-index: 100; font-weight: 700; display: none; }
+        /* Style adjustments for output */
+        #output h1 { font-size: 2.5rem; font-weight: 800; border-bottom: 4px solid var(--primary); margin-bottom: 1rem; }
+        #output h2 { font-size: 1.8rem; font-weight: 700; color: var(--primary-dark); margin-top: 2rem; border-left: 5px solid var(--primary); padding-left: 15px; }
+        #output table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        #output th { background: var(--primary); color: white; padding: 12px; }
+        #output td { border: 1px solid #e2e8f0; padding: 12px; }
+        /* Enhancing the structured notes look */
+#output {
+    line-height: 1.7;
+    font-size: 1.05rem;
+}
+
+#output h2 {
+    color: var(--primary-dark);
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 10px;
+    margin-top: 3rem !important;
+}
+
+#output h3 {
+    font-weight: 800;
+    color: #475569;
+    margin-top: 1.5rem;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+}
+
+#output p {
+    margin-bottom: 1.25rem;
+}
+
+#output blockquote {
+    border-left: 4px solid var(--primary);
+    background: #f0fdf4;
+    padding: 1rem;
+    font-style: italic;
+    border-radius: 0 8px 8px 0;
+}
+/* Add this inside your <style> block */
+#output h3 + p {
+    font-weight: 500;
+    color: #334155;
+    border-left: 2px solid #e2e8f0;
+    padding-left: 1rem;
+    margin-top: 1rem;
+}
+
+#output .prose p {
+    text-align: justify; /* Makes long textbook-style paragraphs look professional */
+    hyphens: auto;
+}
+/* Styling for the Sabotage Button inside the main output */
+#output button {
+    display: block;
+    margin: 1.5rem 0;
+    cursor: pointer;
+}
+
+/* Ensure the challenge box doesn't break the PDF layout */
+@media print {
+    .bg-amber-50 {
+        border: 1px solid #ddd !important;
+        background: transparent !important;
+    }
+}
+    </style>
+</head>
+<body>
+<div class="fixed inset-0 -z-10 bg-slate-50">
+    <div class="absolute top-0 left-0 w-full h-full opacity-40" 
+         style="background: radial-gradient(circle at 0% 0%, #10b981 0%, transparent 50%), 
+                     radial-gradient(circle at 100% 100%, #3b82f6 0%, transparent 50%),
+                     radial-gradient(circle at 100% 0%, #8b5cf6 0%, transparent 50%);">
+    </div>
+    <div class="absolute inset-0 backdrop-blur-[100px]"></div>
+</div>
+
+<nav class="w-full px-12 py-6 flex justify-between items-center bg-white/30 backdrop-blur-xl border-b border-white/40 sticky top-0 z-50">
+    <div class="flex items-center gap-6">
+        <h1 class="text-3xl font-black tracking-tighter text-slate-900">
+            LUMINA<span class="text-emerald-600">.PRO</span>
+        </h1>
+        <div class="h-6 w-[1px] bg-slate-400/30"></div>
+        <p class="text-[10px] font-black uppercase tracking-[0.4em] text-slate-500">Generates Smart notes</p>
+    </div>
+
+    <div class="flex items-center gap-8">
+        <div class="hidden lg:block text-right border-r border-slate-300 pr-8">
+            <p class="text-slate-600 italic font-medium text-sm">"Success is the sum of small efforts, repeated day-in and day-out."</p>
+            <p class="text-[9px] font-bold text-emerald-600 uppercase tracking-widest">— Robert Collier</p>
+        </div>
+        <button onclick="window.print()" class="bg-slate-900 text-white px-6 py-3 rounded-full font-black text-xs tracking-widest hover:bg-emerald-600 transition-all flex items-center gap-2">
+            <span>📥</span> EXPORT PDF
+        </button>
+    </div>
+</nav>
+<a href="{{ url_for('dashboard') }}" class="fixed bottom-10 left-10 z-[100] bg-slate-900 text-white p-5 rounded-full shadow-2xl hover:bg-emerald-600 transition-all group flex items-center gap-3 px-8 print:hidden">
+    <span class="text-xl group-hover:-translate-x-2 transition-transform">⬅</span>
+    <span class="font-black text-xs tracking-widest">EXIT TO DASHBOARD</span>
+</a>
+
+<main class="w-full px-12 py-10">
+    <section class="w-full mb-12">
+        <div class="bg-slate-900 rounded-[40px] p-4 flex flex-col md:flex-row items-center gap-4 shadow-2xl">
+            <div onclick="document.getElementById('fileIn').click()" 
+                 class="flex-1 flex items-center gap-4 px-8 py-4 bg-slate-800/50 rounded-[30px] border border-slate-700 hover:border-emerald-500 hover:bg-slate-800 transition-all cursor-pointer group">
+                <div class="bg-emerald-500/20 p-2 rounded-lg group-hover:bg-emerald-500 transition-colors">
+                    <span>📂</span>
+                </div>
+                <div class="text-left">
+                    <p id="fileName" class="text-white font-bold text-sm">Select Syllabus Image</p>
+                    <p class="text-slate-500 text-[10px] uppercase font-black">Input Module 01</p>
+                </div>
+                <input type="file" id="fileIn" accept="image/*" class="hidden" onchange="document.getElementById('fileName').innerText = this.files[0].name">
+            </div>
+
+            <button onclick="run()" id="btn" 
+                    class="w-full md:w-auto px-12 py-5 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-black rounded-[30px] transition-all active:scale-95 flex items-center gap-3">
+                <span>CONSTRUCT STUDY GUIDE</span>
+                <span class="text-xl">🚀</span>
+            </button>
+        </div>
+
+        <div id="status" class="hidden mt-6 px-10">
+            <div class="flex items-center gap-4">
+                <span class="text-[10px] font-black text-emerald-600 uppercase tracking-widest whitespace-nowrap">Neural Mapping</span>
+                <div class="h-[2px] w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-emerald-500 animate-pulse w-full"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="grid grid-cols-1 gap-12">
+        
+        <div id="summary-box" class="hidden">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-500 rounded-[50px] p-12 shadow-3xl text-white">
+                <h2 class="text-3xl font-black mb-8 border-b border-white/20 pb-4">Executive Roadmap</h2>
+                <div id="summary-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                </div>
+            </div>
+        </div>
+
+        <div id="mainCanvas" class="bg-white/70 backdrop-blur-2xl rounded-[60px] p-12 md:p-24 shadow-2xl border border-white/50 relative">
+            <div class="absolute top-10 right-10 text-[180px] font-black text-slate-100/50 select-none pointer-events-none">AI</div>
+            
+            <div id="output" class="prose prose-2xl prose-slate max-w-none 
+                        prose-headings:text-slate-900 prose-headings:font-black prose-headings:tracking-tighter
+                        prose-p:text-slate-700 prose-p:leading-[1.8] prose-p:mb-8
+                        prose-strong:text-emerald-600 prose-blockquote:border-l-8 prose-blockquote:border-emerald-500 prose-blockquote:bg-emerald-50 prose-blockquote:rounded-2xl prose-blockquote:p-8">
+                <div class="text-center py-40">
+                    <p class="text-8xl mb-8">💎</p>
+                    <h3 class="text-4xl font-black text-slate-300">Awaiting Syllabus Directives...</h3>
+                    <p class="text-slate-400 mt-4 font-medium italic">Upload a syllabus to begin the architectural expansion.</p>
+                </div>
+            </div>
+
+            <div id="extra-tools" class="hidden mt-20 pt-10 border-t border-slate-100 text-center">
+                <button onclick="createFlashcards()" class="w-full py-8 bg-slate-900 text-white text-2xl font-black rounded-[40px] hover:bg-emerald-600 transition-all duration-500 shadow-2xl">
+                    ⚡ ACTIVATE ACTIVE RECALL BRAIN-DECK ⚡
+                </button>
+            </div>
+        </div>
+        <div id="sabotage-finale" class="hidden mt-12 mb-12">
+    <div class="bg-slate-900 rounded-[40px] p-10 shadow-3xl border border-amber-500/30">
+        <div class="flex flex-col md:flex-row items-center gap-6 mb-8">
+            <div class="bg-amber-500 text-3xl p-4 rounded-2xl shadow-lg shadow-amber-500/20">🕵️</div>
+            <div class="text-center md:text-left">
+                <h2 class="text-3xl font-black text-white tracking-tight uppercase">The Sabotage Finale</h2>
+                <p class="text-slate-400 font-medium italic">I've written a summary of your syllabus, but I've planted exactly 2 factual lies. Can you spot them?</p>
+            </div>
+        </div>
+        
+        <div id="sabotage-display" class="bg-white/5 rounded-3xl p-8 border border-white/10">
+            <div class="flex justify-center py-10" id="sabotage-loading">
+                <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-amber-500"></div>
+            </div>
+            <div id="sabotage-content" class="hidden space-y-6">
+                </div>
+        </div>
+    </div>
+</div>
+
+        <div id="flash-section" class="hidden">
+            <div class="mb-12 flex items-center justify-between">
+                <h2 class="text-5xl font-black text-slate-900 tracking-tighter uppercase">Concept Mastery</h2>
+                <div class="h-1 w-1/2 bg-gradient-to-r from-emerald-500 to-transparent rounded-full"></div>
+            </div>
+            <div id="flash-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+        </div>
+    </div>
+    <div id="tutor-sidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-[60] border-l border-emerald-100 flex flex-col">
+    <div class="p-6 bg-slate-900 text-white flex justify-between items-center">
+        <h3 class="font-black text-sm tracking-widest uppercase">Lumina Mentor</h3>
+        <button onclick="toggleTutor()" class="text-emerald-400 hover:text-white">✕</button>
+    </div>
+    <div id="chat-history" class="flex-1 overflow-y-auto p-4 space-y-4 text-sm bg-slate-50">
+        <p class="bg-emerald-100 p-3 rounded-2xl text-slate-800 italic">"Hello! I am your Socratic tutor. Confused about a specific topic? Ask me to explain it with an analogy!"</p>
+    </div>
+    <div class="p-4 border-t border-slate-100 bg-white">
+        <input type="text" id="tutor-input" placeholder="Ask a question..." 
+               class="w-full p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm">
+    </div>
+</div>
+
+<button onclick="toggleTutor()" class="fixed bottom-32 right-10 z-[100] bg-emerald-600 text-white p-5 rounded-full shadow-2xl hover:scale-110 transition-transform">
+    <span class="text-2xl">🎓</span>
+</button>
+</main>
+
+<button onclick="window.print()" class="fixed bottom-10 right-10 z-[100] bg-white/80 backdrop-blur-xl border border-white p-5 rounded-full shadow-2xl hover:bg-emerald-500 hover:text-white transition-all group">
+    <span class="text-2xl group-hover:scale-125 transition-transform inline-block">📥</span>
+</button>
+
+<style>
+    .summary-item {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 1.5rem;
+        border-radius: 24px;
+        backdrop-blur: sm;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    #output h2 { font-size: 3.5rem !important; margin-bottom: 2rem !important; }
+    #output h3 { font-size: 1.5rem !important; color: #059669; }
+    #output .api-error {
+    background: #fee2e2;
+    border: 2px dashed #ef4444;
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+    color: #b91c1c;
+    font-weight: bold;
+    margin: 2rem 0;
+    text-align: center;
+}
+    
+    /* Hide buttons and backgrounds when printing to PDF */
+    @media print {
+        nav, section, #extra-tools, button, .fixed { display: none !important; }
+        body { background: white !important; }
+        #mainCanvas { border: none !important; box-shadow: none !important; padding: 0 !important; background: white !important; }
+    }
+</style>
+<script>
+    function toggleTutor() {
+    const sidebar = document.getElementById('tutor-sidebar');
+    sidebar.classList.toggle('translate-x-full');
+}
+
+// Logic to send a quick query to your /process route or a new /tutor route
+document.getElementById('tutor-input').addEventListener('keypress', async (e) => {
+    if (e.key === 'Enter') {
+        const input = e.target.value;
+        if (!input) return;
+
+        const history = document.getElementById('chat-history');
+        
+        // Add User Message
+        history.innerHTML += `<div class="bg-slate-200 p-3 rounded-2xl self-end ml-8 text-slate-700 font-medium">${input}</div>`;
+        e.target.value = "";
+        history.scrollTop = history.scrollHeight;
+
+        try {
+            const response = await fetch('/tutor', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: input })
+            });
+            const data = await response.json();
+            
+            // Add AI Response
+            history.innerHTML += `<div class="bg-emerald-600 text-white p-3 rounded-2xl mr-8 shadow-md">${data.response}</div>`;
+        } catch (err) {
+            history.innerHTML += `<div class="text-red-500 text-xs italic p-2">Failed to connect to Mentor...</div>`;
+        }
+        history.scrollTop = history.scrollHeight;
+    }
+});
+</script>
+    <script>
+    mermaid.initialize({ startOnLoad: false, theme: 'forest' });
+    let textBuffer = "";
+
+    async function run() {
+        const fileInput = document.getElementById('fileIn');
+        const file = fileInput.files[0];
+        if(!file) return alert("Please select a file.");
+
+        const btn = document.getElementById('btn');
+        btn.innerText = "Analyzing..."; btn.disabled = true;
+        document.getElementById('status').classList.remove('hidden');
+
+        // 1. Setup File Reader for Base64 conversion
+        const fileReader = new FileReader(); 
+        fileReader.readAsDataURL(file);
+        
+        fileReader.onload = async () => {
+            const base64Image = fileReader.result;
+
+           try {
+                const response = await fetch('/process_syllabus', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: base64Image }) 
+                });
+
+                // 1. Check if the connection worked
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || "Server failed to start stream");
+                }
+
+                // 2. Setup Stream Reader
+                const streamReader = response.body.getReader();
+                const decoder = new TextDecoder();
+                textBuffer = "";
+                
+                // Clear the "Awaiting Directives" glass icon immediately
+                document.getElementById('output').innerHTML = "";
+
+                while (true) {
+                    const { done, value } = await streamReader.read(); 
+                    
+                    if (done) {
+                        // All text received! Now trigger the final tools
+                        const firstTopic = document.querySelector('#output h2')?.innerText || "the course material";
+                        triggerSabotageFinale(firstTopic);
+                        break;
+                    }
+                    
+                    textBuffer += decoder.decode(value, { stream: true });
+                    
+                    // Update the screen live as words come in
+                    let displayContent = textBuffer.split("[FLASHCARDS_START]")[0];
+                    document.getElementById('output').innerHTML = marked.parse(displayContent);
+                    
+                    if (textBuffer.includes("[FLASHCARDS_START]")) {
+                        document.getElementById('extra-tools').classList.remove('hidden');
+                    }
+
+                    // Auto-scroll so the user can read the new text
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                }
+
+                // 4. Render Diagrams
+                // 4. Render Diagrams (Safe Implementation)
+                const blocks = document.querySelectorAll('pre code.language-mermaid');
+                for(let b of blocks) {
+                    try {
+                        const d = document.createElement('div');
+                        d.className = 'mermaid my-6 flex justify-center bg-white p-4 rounded-xl border border-slate-100 shadow-sm';
+                        
+                        // Clean the text and remove any markdown "backticks" that might have bled in
+                        let diagramText = b.textContent.trim();
+                        diagramText = diagramText.replace(/`/g, ''); // Removes accidental backticks from AI
+                        
+                        // Basic validation: Mermaid must start with a keyword like 'graph' or 'flowchart'
+                        if (diagramText.toLowerCase().startsWith('graph') || diagramText.toLowerCase().startsWith('flowchart')) {
+                            d.textContent = diagramText;
+                            b.parentElement.replaceWith(d);
+                        }
+                    } catch (err) {
+                        console.error("Mermaid parsing skipped for incomplete block");
+                    }
+                }
+
+                // Run the Mermaid renderer
+                try {
+                    await mermaid.run();
+                } catch (e) {
+                    console.log("Mermaid reached an edge case, skipping buggy diagram.");
+                }
+                
+                generateSummary();
+
+            } catch (err) { 
+                console.error(err);
+                alert("Connection failed: " + err.message); 
+            } finally { 
+                btn.innerText = "CONSTRUCT STUDY GUIDE"; 
+                btn.disabled = false; 
+                document.getElementById('status').classList.add('hidden'); 
+            }
+        };
+    }
+
+    function generateSummary() {
+        const box = document.getElementById('summary-box');
+        const content = document.getElementById('summary-content');
+        box.classList.remove('hidden');
+        content.innerHTML = "";
+        const headers = Array.from(document.querySelectorAll('#output h2')).slice(0, 4);
+        headers.forEach(h => {
+            const item = document.createElement('div');
+            item.className = "flex items-center gap-2 p-3 bg-white rounded-xl shadow-sm border border-emerald-100";
+            item.innerHTML = `<span class="text-emerald-500 font-bold">✔</span> <span class="text-slate-700 font-medium">${h.innerText}</span>`;
+            content.appendChild(item);
+        });
+    }
+
+    function createFlashcards() {
+        const section = document.getElementById('flash-section');
+        const grid = document.getElementById('flash-grid');
+        
+        if (!textBuffer.includes("[FLASHCARDS_START]")) {
+            return alert("AI hasn't generated cards yet. Please wait.");
+        }
+
+        section.classList.remove('hidden');
+        grid.innerHTML = "";
+
+        const flashPart = textBuffer.split("[FLASHCARDS_START]")[1].split("[FLASHCARDS_END]")[0];
+        const lines = flashPart.trim().split('\n');
+
+        let foundCards = 0;
+        lines.forEach(line => {
+            if (line.includes('|')) {
+                const parts = line.split('|');
+                const q = parts[0].replace(/Q:\s*/i, "").trim();
+                const a = parts[1].replace(/A:\s*/i, "").trim();
+                if (q && a) {
+                    addCardToGrid(grid, q, a);
+                    foundCards++;
+                }
+            }
+        });
+
+        if (foundCards > 0) section.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function addCardToGrid(grid, q, a) {
+        const container = document.createElement('div');
+        container.className = "card-container group"; 
+        container.onclick = function() { this.classList.toggle('flipped'); };
+        container.innerHTML = `
+            <div class="card-inner">
+                <div class="card-front bg-white flex flex-col items-center justify-center p-6 border-b-4 border-emerald-500 rounded-2xl">
+                    <span class="text-[10px] text-emerald-500 font-bold uppercase mb-2">Question</span>
+                    <p class="text-slate-800 font-bold text-center">${q}</p>
+                </div>
+                <div class="card-back bg-emerald-600 flex flex-col items-center justify-center p-6 rounded-2xl">
+                    <span class="text-[10px] text-emerald-100 font-bold uppercase mb-2">Answer</span>
+                    <p class="text-white text-sm text-center">${a}</p>
+                </div>
+            </div>`;
+        grid.appendChild(container);
+    }
+
+async function startAuditor(topicName) {
+    const zone = document.getElementById('challenge-zone');
+    const container = document.getElementById('active-challenges');
+    zone.classList.remove('hidden'); // Show the section
+
+    const challengeBox = document.createElement('div');
+    challengeBox.className = "p-8 bg-white border-2 border-amber-200 rounded-[30px] shadow-xl animate-pulse";
+    challengeBox.innerHTML = `<p class='text-amber-700 font-bold'>🕵️ Saboteur is analyzing "${topicName}"...</p>`;
+    
+    container.prepend(challengeBox); // Put newest challenge at the top
+    zone.scrollIntoView({ behavior: 'smooth' });
+
+    try {
+        const response = await fetch('/auditor', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic: topicName })
+        });
+        const data = await response.json();
+        
+        // Split the response from Python
+        const challenge = data.challenge_raw.split("[CHALLENGE_START]")[1].split("[CHALLENGE_END]")[0];
+        const reveal = data.challenge_raw.split("[REVEAL_START]")[1].split("[REVEAL_END]")[0];
+
+        challengeBox.classList.remove('animate-pulse');
+        challengeBox.innerHTML = `
+            <div class="flex justify-between items-start mb-4">
+                <h4 class="text-amber-600 font-black uppercase tracking-widest text-xs">Topic: ${topicName}</h4>
+                <span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-[10px] font-bold">CRITICAL THINKING TEST</span>
+            </div>
+            <p class="text-slate-800 text-lg italic mb-6">"${challenge.trim()}"</p>
+            <button onclick="this.nextElementSibling.classList.remove('hidden'); this.remove();" 
+                    class="bg-slate-900 text-white px-6 py-2 rounded-xl font-bold text-xs hover:bg-amber-600 transition-all">
+                FIND THE LIES
+            </button>
+            <div class="hidden mt-4 p-4 bg-emerald-50 rounded-xl border border-emerald-100 text-emerald-800 text-sm">
+                <b class="block mb-2 text-emerald-600 uppercase text-[10px]">The Truth:</b>
+                ${marked.parse(reveal)}
+            </div>
+        `;
+    } catch (err) {
+        challengeBox.innerHTML = "Error loading challenge.";
+    }
+}
+async function triggerSabotageFinale(topic) {
+    const section = document.getElementById('sabotage-finale');
+    const loading = document.getElementById('sabotage-loading');
+    const content = document.getElementById('sabotage-content');
+    
+    // Target ONLY the output div content, not the whole body
+    const notesElement = document.getElementById('output');
+    const generatedNotes = notesElement ? notesElement.innerText : "";
+
+    section.classList.remove('hidden');
+    loading.classList.remove('hidden'); // Ensure loading shows
+    content.classList.add('hidden'); // Hide old content if any
+    
+    try {
+        const response = await fetch('/auditor', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                topic: topic,
+                context: generatedNotes 
+            })
+        });
+
+        if (!response.ok) throw new Error("Network response was not ok");
+        
+        const data = await response.json();
+        const rawText = data.challenge_raw;
+
+        // Safety check to ensure the markers exist before splitting
+        if (rawText.includes("[CHALLENGE_START]") && rawText.includes("[REVEAL_START]")) {
+            const challenge = rawText.split("[CHALLENGE_START]")[1].split("[CHALLENGE_END]")[0];
+            const reveal = rawText.split("[REVEAL_START]")[1].split("[REVEAL_END]")[0];
+
+            loading.classList.add('hidden');
+            content.classList.remove('hidden');
+            
+            content.innerHTML = `
+                <div class="text-lg text-slate-200 leading-relaxed italic border-l-4 border-amber-500 pl-6 mb-8">
+                    "${challenge.trim()}"
+                </div>
+                <div class="flex justify-center">
+                    <button onclick="this.nextElementSibling.classList.remove('hidden'); this.remove();" 
+                            class="bg-amber-50 text-slate-900 px-10 py-4 rounded-full font-black tracking-widest hover:bg-amber-400 transition-all shadow-xl">
+                        REVEAL THE LIES
+                    </button>
+                    <div class="hidden w-full p-8 bg-emerald-500/10 rounded-3xl border border-emerald-500/30 text-emerald-100">
+                        <p class="font-black text-emerald-400 mb-4 uppercase text-xs">✅ Fact-Check Result:</p>
+                        <div class="prose prose-invert prose-sm">
+                            ${marked.parse(reveal)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            throw new Error("AI returned incorrect format");
+        }
+    } catch (err) {
+        console.error("Sabotage Error:", err);
+        loading.innerHTML = `<p class='text-red-400'>The Saboteur is being stubborn. <button onclick="location.reload()" class="underline">Reload</button> and try again.</p>`;
+    }
+}
+</script>
+</body>
+</html>

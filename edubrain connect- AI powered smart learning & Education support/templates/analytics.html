@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Intelligence | EduConnect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Outfit:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --accent: #007AFF;
+            --student-color: #a855f7;
+            --donor-color: #34C759;
+            --border: rgba(255,255,255,0.1);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            margin: 0; padding: 40px;
+        }
+
+        .header {
+            position: relative;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 { font-size: 2.5rem; letter-spacing: -1px; margin-bottom: 10px; }
+        .header p { color: #888; font-family: 'JetBrains Mono'; font-size: 0.9rem; }
+
+        .back-link {
+            position: absolute;
+            top: 0; left: 0;
+            text-decoration: none;
+            color: #888;
+            font-family: 'JetBrains Mono';
+            font-size: 0.8rem;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .back-link:hover {
+            color: white;
+            border-color: var(--accent);
+            background: rgba(0, 122, 255, 0.1);
+        }
+
+        /* Dashboard Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .chart-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .stats-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .stat-card h4 {
+            margin: 0;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .insight-tag {
+            font-family: 'JetBrains Mono';
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.05);
+        }
+
+        h3 { margin-top: 0; font-weight: 600; color: #eee; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="{{ url_for('support_relay') }}" class="back-link"><i class="fas fa-arrow-left"></i> BACK TO RELAY</a>
+        <h1>Resource Demand Analysis</h1>
+        
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="chart-box">
+            <h3>Supply vs. Demand Analysis</h3>
+            <canvas id="mainChart" style="max-height: 400px;"></canvas>
+            
+            <div style="margin-top: 40px; border-top: 1px solid var(--border); padding-top: 20px;">
+                <h3>Category Distribution</h3>
+                <div style="width: 300px; margin: 0 auto;">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-sidebar">
+            <div class="stat-card" style="border-left-color: var(--student-color);">
+                <h4>Total Requests</h4>
+                <div class="value">{{ req_data|sum(attribute='count') }}</div>
+                <div class="insight-tag">Unmet Demand</div>
+            </div>
+
+            <div class="stat-card" style="border-left-color: var(--donor-color);">
+                <h4>Total Donations</h4>
+                <div class="value">{{ don_data|sum(attribute='count') }}</div>
+                <div class="insight-tag">Active Supply</div>
+            </div>
+
+            <div class="stat-card" style="border-left-color: #FFD60A;">
+                <h4>Critical Shortage</h4>
+                <div class="value" style="font-size: 1.2rem;">
+                    {% if req_data %}
+                        {{ req_data|sort(attribute='count', reverse=True)|first|attr('category') }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </div>
+                <p style="font-size: 0.8rem; color: #666;">This category has the highest request volume.</p>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <script>
+        // Data from Flask
+        const categories = [{% for item in req_data %}"{{ item['category'] }}",{% endfor %}];
+        const demandData = [{% for item in req_data %}{{ item['count'] }},{% endfor %}];
+        const supplyData = [{% for item in don_data %}{{ item['count'] }},{% endfor %}];
+
+        // Chart.js Configuration
+        Chart.defaults.color = '#888';
+        Chart.defaults.font.family = 'Outfit';
+
+        // 1. Bar Chart: Supply vs Demand
+        new Chart(document.getElementById('mainChart'), {
+            type: 'bar',
+            data: {
+                labels: categories,
+                datasets: [{
+                    label: 'Requests (Demand)',
+                    data: demandData,
+                    backgroundColor: '#a855f7',
+                    borderRadius: 5
+                }, {
+                    label: 'Donations (Supply)',
+                    data: supplyData,
+                    backgroundColor: '#34C759',
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 2. Pie Chart: Request Distribution
+        new Chart(document.getElementById('pieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: categories,
+                datasets: [{
+                    data: demandData,
+                    backgroundColor: ['#007AFF', '#FF9500', '#FF2D55', '#AF52DE', '#5856D6'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { position: 'bottom' }
+                },
+                cutout: '70%'
+            }
+        });
+    </script>
+</body>
+</html>

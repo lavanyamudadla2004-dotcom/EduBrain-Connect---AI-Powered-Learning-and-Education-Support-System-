@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Andhra University - Quiz Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600&family=Rajdhani:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: radial-gradient(circle at center, #0f0c29, #302b63, #24243e);
+      overflow: hidden;
+      color: #ffffff;
+    }
+
+    .stars {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: transparent url('https://i.ibb.co/VQmtgjh/stars.gif') repeat top center;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .content {
+      max-width: 1000px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 60px 40px;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .content h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3rem;
+      background: linear-gradient(90deg, #00feba, #5b5eff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .content h2 {
+      font-size: 1.5rem;
+      color: #ffd86b;
+      margin-bottom: 30px;
+    }
+
+    .content p {
+      font-size: 1.1rem;
+      color: #dcdcdc;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+
+    .btn {
+      font-size: 1.1rem;
+      font-weight: bold;
+      padding: 15px 40px;
+      border: none;
+      border-radius: 40px;
+      background: linear-gradient(90deg, #fc466b, #3f5efb);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 0 15px #3f5efb;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background: linear-gradient(90deg, #3f5efb, #fc466b);
+      transform: scale(1.05);
+      box-shadow: 0 0 25px #fc466b;
+    }
+
+    @media (max-width: 768px) {
+      .content h1 {
+        font-size: 2.2rem;
+      }
+
+      .content h2 {
+        font-size: 1.2rem;
+      }
+
+      .content p {
+        font-size: 1rem;
+      }
+
+      .btn {
+        padding: 12px 30px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <div class="container">
+    <div class="content">
+      <h1>ANDHRA UNIVERSITY</h1>
+      <h2>Computer Science & Systems Engineering</h2>
+      <p>Welcome to the Future of Learning. Step into our AI-powered Quiz Portal to test and enhance your knowledge in an engaging way!</p>
+      <button class="btn" onclick="location.href='subjects.html'">Enter Quiz Portal</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMINA | ORBIT INTERFACE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Space+Grotesk:wght@300;500;700&family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --indigo: #5c51ff;
+            --magenta: #ff007a;
+            --teal: #00f7ff;
+            --acid: #fffd00;
+            --page-bg: #1a1a1b;     
+            --navbar-bg: #000000;   
+            --text-neon: #00f7ff;   
+            --gold: #ffd700;        
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Space Grotesk', sans-serif; cursor: crosshair; }
+
+        body {
+            background-color: var(--page-bg);
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            perspective: 1500px;
+        }
+
+        .nav-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            background: var(--navbar-bg);
+            border-bottom: 2px solid var(--indigo); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        .gold-stream-nav {
+            position: absolute;
+            bottom: 0;
+            left: -100%;
+            width: 100%;
+            height: 2.5px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            box-shadow: 0 0 15px var(--gold);
+            animation: goldPass 3s linear infinite;
+        }
+
+        @keyframes goldPass {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .nav-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 16px;
+            letter-spacing: 5px;
+            color: var(--text-neon);
+            text-transform: uppercase;
+            font-weight: 700;
+            text-shadow: 0 0 10px var(--teal);
+        }
+
+        #ambient {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            transition: 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0.15;
+        }
+
+        .top-header {
+            margin-top: 140px;
+            text-align: center;
+            z-index: 100;
+        }
+
+        .top-header h1 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 100px;
+            font-weight: 700;
+            letter-spacing: -5px;
+            background: linear-gradient(to bottom, #fff, var(--indigo));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 25px rgba(92, 81, 255, 0.5));
+            animation: pulseGlow 3s infinite alternate;
+        }
+
+        .feature-stream {
+            flex: 1; width: 100%; display: flex; justify-content: center; align-items: center; gap: 70px; padding: 0 5%; transform-style: preserve-3d;
+        }
+
+        .node { 
+            width: 260px; 
+            height: 320px;
+            text-align: center; 
+            position: relative; 
+            transition: 0.6s cubic-bezier(0.16, 1, 0.3, 1); 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .node::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: conic-gradient(from 0deg, transparent, var(--gold), transparent 30%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: rotateGold 4s linear infinite;
+            filter: drop-shadow(0 0 8px var(--gold));
+            opacity: 0.6;
+        }
+
+        @keyframes rotateGold {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .node:hover { transform: translateY(-25px) translateZ(80px); }
+        .node:hover::before { opacity: 1; filter: drop-shadow(0 0 15px var(--gold)); }
+
+        .icon-circle {
+            width: 85px; height: 85px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px; font-size: 30px; transition: 0.5s;
+        }
+
+        .node h3 { font-size: 18px; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 15px; font-weight: 700; }
+        .node p { font-size: 13px; line-height: 1.7; color: #aaa; transition: 0.4s; font-weight: 300; }
+
+        .btn-core {
+            margin-bottom: 70px; background: var(--navbar-bg); border: 1px solid var(--indigo); color: white; padding: 18px 60px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 5px; transition: 0.4s; z-index: 100; border-radius: 10px;
+        }
+
+        /* Compact Terminal Overlay */
+        #secure-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9); 
+            display: none; align-items: center; justify-content: center; z-index: 2000;
+        }
+
+        .terminal-window { 
+            width: 420px;
+            background: #050505; 
+            border: 1px solid var(--indigo);
+            padding: 30px;
+            border-radius: 4px;
+            box-shadow: 0 0 40px rgba(92, 81, 255, 0.2);
+            position: relative;
+        }
+
+        .terminal-header {
+            display: flex; justify-content: space-between;
+            font-size: 9px; color: var(--indigo); letter-spacing: 2px;
+            margin-bottom: 20px; border-bottom: 1px solid rgba(92, 81, 255, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .gate-option { 
+            width: 100%; padding: 12px; margin: 8px 0; 
+            background: #0a0a0a; border: 1px solid #1a1a1a;
+            color: #eee; cursor: pointer; font-size: 11px;
+            text-align: left; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        .gate-option:hover { 
+            background: var(--indigo); color: white;
+            border-color: var(--teal); box-shadow: 0 0 15px rgba(92, 81, 255, 0.4);
+        }
+
+        .success-box {
+            text-align: center; padding: 20px;
+            animation: scaleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes scaleIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="nav-wrapper">
+        <div class="gold-stream-nav"></div>
+        <div class="nav-quote">Knowledge is the Ultimate Interface</div>
+    </div>
+
+    <div id="ambient"></div>
+
+    <div class="top-header">
+        <h1>LUMINA</h1>
+        <p style="opacity: 0.6; letter-spacing: 15px; font-size: 11px; text-transform: uppercase;">Strategic Cognitive Operating System</p>
+    </div>
+
+    <div class="feature-stream" id="scene">
+        <div class="node n1" onmouseover="changeBg('#5c51ff')" onmouseout="clearBg()">
+            <div class="icon-circle">📘</div>
+            <h3>Neural Notes</h3>
+            <p>Synthesis technology deconstructing syllabus complexity into logic maps.</p>
+        </div>
+        <div class="node n2" onmouseover="changeBg('#ff007a')" onmouseout="clearBg()">
+            <div class="icon-circle">🧠</div>
+            <h3>AI Mentor</h3>
+            <p>A Socratic partner tuned for high-fidelity theoretical reasoning.</p>
+        </div>
+        <div class="node n3" onmouseover="changeBg('#00f7ff')" onmouseout="clearBg()">
+            <div class="icon-circle">🔍</div>
+            <h3>Sabota Lab</h3>
+            <p>Mastery through friction. Identify engineered logic vulnerabilities.</p>
+        </div>
+        <div class="node n4" onmouseover="changeBg('#fffd00')" onmouseout="clearBg()">
+            <div class="icon-circle">🧬</div>
+            <h3>Recall Hub</h3>
+            <p>Adaptive knowledge retention via memory decay algorithms.</p>
+        </div>
+    </div>
+
+    <button class="btn-core" onclick="openGate()">INITIALIZE ACCESS</button>
+
+    <div id="secure-overlay">
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <span>Answer Correctly to unlock the feature</span>
+                
+            </div>
+            <div id="quiz-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const scene = document.getElementById('scene');
+        const ambient = document.getElementById('ambient');
+
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 60;
+            const y = (window.innerHeight / 2 - e.pageY) / 60;
+            scene.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+
+        function changeBg(color) {
+            ambient.style.background = `radial-gradient(circle at 50% 50%, ${color} 0%, transparent 60%)`;
+            ambient.style.opacity = "0.4";
+        }
+
+        function clearBg() {
+            ambient.style.background = "transparent";
+            ambient.style.opacity = "0.15";
+        }
+
+        const questionPool = [
+            { 
+                q: "DBMS: Which property ensures data remains consistent after a crash?", 
+                options: ["Atomicity", "Durability", "Isolation", "Consistency", "Redundancy"], 
+                correct: 1 
+            },
+            { 
+                q: "SQL: Which join returns ALL records from both tables?", 
+                options: ["Left Join", "Right Join", "Inner Join", "Full Outer Join", "Cross Join"], 
+                correct: 3 
+            },
+            { q: "CORE: What is the default port for HTTP?", options: ["443", "80", "8080"], correct: 1 },
+            { 
+                q: "WEB: Which 'position' keeps an element relative to the viewport?", 
+                options: ["Static", "Relative", "Absolute", "Fixed", "Sticky"], 
+                correct: 3 
+            },
+            
+            { 
+                q: "LOGIC: Which HTTP status code represents 'Unauthorized'?", 
+                options: ["200", "404", "401", "403", "500"], 
+                correct: 2 
+            },
+            { 
+    q: "JS: What is the output of 'typeof null' in JavaScript?", 
+    options: ["null", "undefined", "object", "string", "number"], 
+    correct: 2 
+},
+{ 
+    q: "OS: Which scheduling algorithm allocates a fixed time unit to each process?", 
+    options: ["First-Come, First-Served", "Shortest Job Next", "Priority Scheduling", "Round Robin", "Multilevel Queue"], 
+    correct: 3 
+},
+{ 
+    q: "GIT: Which command is used to combine multiple commits into one?", 
+    options: ["git merge", "git squash", "git rebase", "git checkout", "git push"], 
+    correct: 2 
+},
+{ 
+    q: "PYTHON: Which data structure is immutable?", 
+    options: ["List", "Dictionary", "Set", "Tuple", "Array"], 
+    correct: 3 
+},
+{ 
+    q: "SECURITY: What does the 'S' in HTTPS stand for?", 
+    options: ["Standard", "Secure", "Socket", "System", "Server"], 
+    correct: 1 
+}
+        ];
+
+        function openGate() {
+            document.getElementById('secure-overlay').style.display = 'flex';
+            const data = questionPool[Math.floor(Math.random() * questionPool.length)];
+            const container = document.getElementById('quiz-container');
+            
+            container.innerHTML = `<p id="typing-q" style="color:var(--gold); font-size:13px; margin-bottom:20px; line-height:1.5; height:40px;"></p><div id="options-deck"></div>`;
+
+            let i = 0;
+            function typeEffect() {
+                if (i < data.q.length) {
+                    document.getElementById('typing-q').innerHTML += data.q.charAt(i);
+                    i++;
+                    setTimeout(typeEffect, 30);
+                } else {
+                    const deck = document.getElementById('options-deck');
+                    deck.innerHTML = data.options.map((opt, idx) => `
+                        <button class="gate-option" onclick="checkAnswer(${idx}, ${data.correct})">
+                           <span style="opacity:0.3; margin-right:8px;">[${idx+1}]</span> ${opt}
+                        </button>
+                    `).join('');
+                }
+            }
+            typeEffect();
+        }
+
+        function checkAnswer(selected, correct) {
+            const windowBox = document.querySelector('.terminal-window');
+            
+            if (selected === correct) {
+                windowBox.innerHTML = `
+                    <div class="success-box">
+                        <h2 style="color:#00ff88; font-family:'Syncopate'; font-size:18px; letter-spacing:4px;">ACCESS GRANTED</h2>
+                        <div style="width:100%; height:1px; background:#00ff88; margin:15px 0; opacity:0.5;"></div>
+                        <p style="font-size:9px; color:#00ff88; opacity:0.7;">REDIRECTING TO SYLLABUS NOTES...</p>
+                    </div>`;
+                
+                setTimeout(() => {
+                    window.location.href = "/syllabus_notes";
+                }, 2000);
+            } else {
+                alert("CRITICAL ERROR: ACCESS DENIED");
+                document.getElementById('secure-overlay').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

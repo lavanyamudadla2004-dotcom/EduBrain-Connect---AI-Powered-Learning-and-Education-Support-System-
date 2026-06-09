@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Ledger | EduConnect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Outfit:wght@300;400;600;800&display=swap');
+
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --accent: #007AFF;
+            --student-color: #a855f7;
+            --donor-color: #34C759;
+            --border: rgba(255,255,255,0.1);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            margin: 0; padding: 40px;
+        }
+
+        .header {
+            position: relative;
+            text-align: center; 
+            margin-bottom: 50px;
+        }
+
+        .header h1 { font-size: 2.5rem; letter-spacing: -1px; margin-bottom: 10px; }
+        .header p { color: #888; font-family: 'JetBrains Mono'; font-size: 0.9rem; }
+
+        .back-link {
+            position: absolute;
+            top: 0; left: 0;
+            text-decoration: none;
+            color: #888;
+            font-family: 'JetBrains Mono';
+            font-size: 0.8rem;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .back-link:hover {
+            color: white;
+            border-color: var(--accent);
+            background: rgba(0, 122, 255, 0.1);
+        }
+
+        .match-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(650px, 1fr));
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .match-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .match-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .side {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .student-side { border-right: 1px dashed var(--border); background: rgba(168, 85, 247, 0.02); }
+
+        .profile-header {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .avatar {
+            width: 45px; height: 45px;
+            border-radius: 12px;
+            background: #222;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .name { font-size: 1.1rem; font-weight: 700; }
+        
+        .item-box {
+            background: rgba(255,255,255,0.03);
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .location-tag {
+            font-size: 0.7rem;
+            color: var(--donor-color);
+            background: rgba(52, 199, 89, 0.1);
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .contact-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .contact-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-decoration: none;
+            text-align: center;
+            transition: 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .contact-btn.email {
+            background: rgba(0, 122, 255, 0.1);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+        }
+
+        .contact-btn.coordinate {
+            background: var(--donor-color);
+            color: #000;
+            border: none;
+        }
+
+        .match-icon {
+            position: absolute;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg);
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--accent);
+            z-index: 10;
+            color: var(--accent);
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 10px; right: 10px;
+            font-family: 'JetBrains Mono';
+            font-size: 0.6rem;
+            background: var(--accent);
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="{{ url_for('support_relay') }}" class="back-link"><i class="fas fa-arrow-left"></i> BACK TO RELAY</a>
+        <h1>Intelligence Verification Ledger</h1>
+        <p>ACTIVE_STUDENT_REQUESTS: {{ matches|length }}</p>
+    </div>
+
+    <div class="match-grid">
+        {% for match in matches %}
+        <div class="match-card">
+            <div class="category-badge">{{ match.category }}</div>
+            <div class="match-icon"><i class="fas fa-link"></i></div>
+
+            <div class="side student-side">
+                <span class="label" style="color: var(--student-color);">Scholar</span>
+                <div class="profile-header">
+                    <div class="avatar"><i class="fas fa-user-graduate" style="color: var(--student-color);"></i></div>
+                    <div>
+                        <div class="name">{{ match.student_name }}</div>
+                        <div style="font-size: 0.8rem; color: #666;">Major: {{ match.major }}</div>
+                    </div>
+                </div>
+                <div class="item-box">
+                    <span class="label">Required Item:</span>
+                    <div style="font-weight: 600;">{{ match.requested_item }}</div>
+                </div>
+            </div>
+
+            <div class="side">
+                <span class="label" style="color: var(--donor-color);">Available Donors ({{ match.match_count }})</span>
+                
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    {% set names = match.donor_names.split('||') %}
+                    {% set items = match.donated_items.split('||') %}
+                    {% set locs = match.pickup_locations.split('||') %}
+                    
+                    {% for i in range(names|length) %}
+                    <div style="border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+                        <div class="profile-header" style="margin-bottom: 5px;">
+                            <i class="fas fa-hand-holding-heart" style="color: var(--donor-color); font-size: 0.8rem;"></i>
+                            <div class="name" style="font-size: 0.95rem;">{{ names[i] }}</div>
+                        </div>
+                        <div style="font-size: 0.85rem; margin-bottom: 6px; color: #bbb;">Item: {{ items[i] }}</div>
+                        <div class="location-tag"><i class="fas fa-map-marker-alt"></i> {{ locs[i] }}</div>
+
+                        <div class="contact-container">
+                            <a href="mailto:?subject=EduConnect Match: {{ items[i] }}&body=Hello {{ names[i] }}, I am interested in the {{ items[i] }} you donated." 
+                               class="contact-btn email">
+                                <i class="fas fa-envelope"></i> Email
+                            </a>
+                            <div class="contact-btn coordinate" onclick="alert('Pickup location confirmed: {{ locs[i] }}. Please coordinate via email.')">
+                                <i class="fas fa-calendar-check"></i> Coordinate
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

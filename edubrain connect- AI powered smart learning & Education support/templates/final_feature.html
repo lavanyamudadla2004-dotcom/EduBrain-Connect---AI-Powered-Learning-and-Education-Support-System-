@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EduBrain AI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif;}
+body {overflow-x:hidden; color:#1e293b;}
+
+/* NAVBAR */
+nav {
+  display:flex; justify-content:space-between; align-items:center; padding:20px 60px;
+  background: linear-gradient(90deg,#7c3aed,#ec4899);
+  box-shadow:0 4px 15px rgba(0,0,0,0.2);
+  position:sticky; top:0; z-index:100;
+  animation:slideDown 0.8s ease;
+}
+@keyframes slideDown {from {transform:translateY(-100%); opacity:0;} to {transform:translateY(0); opacity:1;}}
+.logo {font-size:24px; font-weight:700; letter-spacing:1px;}
+nav ul {display:flex; gap:30px; list-style:none;}
+nav li {cursor:pointer; font-weight:500; opacity:0.8; transition:0.3s;}
+nav li:hover {opacity:1; transform:translateY(-2px);}
+
+/* HERO - Soft Violet → Soft Pink */
+.hero {
+  display:flex; align-items:center; justify-content:space-between; padding:100px 60px;
+  background: linear-gradient(135deg,#c4b5fd,#fbcfe8);
+  gap:40px; min-height:80vh;
+}
+.hero-text {max-width:600px; animation:fadeInLeft 1.2s ease-out forwards;}
+@keyframes fadeInLeft {from {opacity:0; transform:translateX(-80px);} to {opacity:1; transform:translateX(0);}}
+.hero h1 {font-size:52px; line-height:1.1; margin-bottom:20px;}
+.hero p {font-size:18px; line-height:1.6; opacity:0.9;}
+.btn {
+  margin-top:35px; padding:15px 35px; border:none; border-radius:12px;
+  background:#fcd34d; color:#000; font-weight:700; font-size:16px; cursor:pointer;
+  transition:0.4s; box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+.btn:hover {background:#fbbf24; transform:scale(1.05); box-shadow:0 12px 25px rgba(0,0,0,0.3);}
+.hero img {width:380px; animation:floatHero 4s ease-in-out infinite; filter:drop-shadow(0 20px 40px rgba(0,0,0,0.3));}
+@keyframes floatHero {0%,100%{transform:translateY(0);}50%{transform:translateY(-25px);}}
+
+/* FEATURES - Soft Teal → Light Cyan */
+.features {
+  padding:100px 60px;
+  background: linear-gradient(135deg,#5eead4,#bae6fd);
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:40px;
+}
+.card {
+  background: rgba(255,255,255,0.15); backdrop-filter:blur(10px);
+  padding:40px 30px; border-radius:25px; border:1px solid rgba(255,255,255,0.2);
+  text-align:center; opacity:0; transform:translateY(60px);
+  transition:all 0.8s cubic-bezier(0.2,1,0.3,1);
+  transform-style:preserve-3d;
+}
+.card.show {opacity:1; transform:translateY(0);}
+.card:hover {background: rgba(255,255,255,0.25); transform: translateY(-10px) rotateX(5deg) rotateY(5deg) scale(1.02);}
+.card h3 {font-size:22px; margin:15px 0; color:#0f172a;}
+.card p {font-size:15px; line-height:1.6; color:#1e293b;}
+.card img {width:75px; margin-bottom:20px; animation:tilt 3s infinite ease-in-out;}
+@keyframes tilt {0%,100%{transform:rotate(0deg);}50%{transform:rotate(10deg);}}
+
+/* WORKFLOW - Warm Gold → Pastel Orange */
+.workflow {
+  padding:100px 60px;
+  background: linear-gradient(135deg,#fde68a,#fcd34d);
+  text-align:center;
+}
+.workflow h2 {font-size:40px; margin-bottom:60px; color:#1e293b; text-shadow:1px 1px 5px rgba(0,0,0,0.1);}
+.steps-container {display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:30px;}
+.step-card {
+  background:#ffffff; padding:40px 25px; border-radius:20px; box-shadow:0 20px 40px rgba(0,0,0,0.15);
+  color:#1e293b; position:relative; opacity:0; transform:scale(0.7); transition:all 0.6s ease-out;
+}
+.step-card.show {opacity:1; transform:scale(1);}
+.step-number {position:absolute; top:-20px; left:50%; transform:translateX(-50%);
+  background:#1e293b; color:white; padding:10px 20px; border-radius:50px; font-weight:800; font-size:14px;}
+.step-card h3 {margin-top:15px; font-size:22px; color:#b45309;}
+.step-card p {margin-top:10px; color:#475569;}
+.step-card img {width:65px;}
+
+/* FOOTER - Lavender Gray */
+footer {text-align:center; padding:40px; background:linear-gradient(90deg,#e0e7ff,#f3f4f6); color:#1e293b; font-size:14px;}
+</style>
+</head>
+
+<body>
+
+<nav>
+<div class="logo"><i class="fa-solid fa-brain"></i> EduBrain AI</div>
+<ul>
+<li>Dashboard</li>
+<li>Quiz</li>
+<li>Score & Grade</li>
+<li>AI Coach feedback</li>
+</ul>
+</nav>
+
+<section class="hero">
+<div class="hero-text">
+<h1>Master Your Syllabus <br>With AI Intelligence</h1>
+<p>Upload your syllabus and let our AI generate interactive quizzes and structured paths instantly.</p>
+<button class="btn">Start Your Session</button>
+</div>
+<img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png">
+</section>
+
+<section class="features">
+<div class="card">
+<img src="https://cdn-icons-png.flaticon.com/512/2921/2921222.png">
+<h3>Smart Quiz</h3>
+<p>AI automatically generates quiz from the uploaded syllabus image with 99% accuracy.</p>
+</div>
+<div class="card">
+<img src="https://cdn-icons-png.flaticon.com/512/1828/1828884.png">
+<h3>Timer Based</h3>
+<p>Ai generates five minutes timer based quiz to answer 15 questions. Also it generates the score and grade automatically. </p>
+</div>
+<div class="card">
+<img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png">
+<h3>AI Coach Feedback.</h3>
+<p>AI gives the feedback based on the user quiz performance and advises them to focus more on which aspect .</p>
+</div>
+</section>
+
+<section class="workflow">
+<h2>The System Protocol</h2>
+<div class="steps-container">
+<div class="step-card">
+<div class="step-number">PHASE 01</div>
+<img src="https://cdn-icons-png.flaticon.com/512/2921/2921222.png">
+<h3>Ingest</h3>
+<p>Securely upload syllabus data.</p>
+</div>
+<div class="step-card" style="transition-delay:0.2s;">
+<div class="step-number">PHASE 02</div>
+<img src="https://cdn-icons-png.flaticon.com/512/4712/4712035.png">
+<h3>Analyze</h3>
+<p>AI identifies core topics.</p>
+</div>
+<div class="step-card" style="transition-delay:0.4s;">
+<div class="step-number">PHASE 03</div>
+<img src="https://cdn-icons-png.flaticon.com/512/1828/1828884.png">
+<h3>Synthesize</h3>
+<p>Create timed quiz arena.</p>
+</div>
+<div class="step-card" style="transition-delay:0.6s;">
+<div class="step-number">PHASE 04</div>
+<img src="https://cdn-icons-png.flaticon.com/512/190/190411.png">
+<h3>Evaluate</h3>
+<p>AI-driven growth report.</p>
+</div>
+</div>
+</section>
+
+<footer>
+© 2026 EduBrain AI • Professional Grade Syllabus Intelligence • All Rights Reserved
+</footer>
+
+<script>
+const observer = new IntersectionObserver(entries => {
+entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add("show"); });
+},{threshold:0.1});
+document.querySelectorAll(".card,.step-card").forEach(el => observer.observe(el));
+</script>
+<div id="patternModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(2, 6, 23, 0.96); z-index:2000; align-items:center; justify-content:center; backdrop-filter: blur(15px); transition: 0.5s;">
+    
+    <div style="position:absolute; width:100%; height:100%; overflow:hidden; opacity:0.1; pointer-events:none;">
+        <div style="position:absolute; top:-50%; left:-50%; width:200%; height:200%; background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 40px 40px;"></div>
+    </div>
+
+    <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(56, 189, 248, 0.2); padding:40px; border-radius:30px; width:90%; max-width:400px; text-align:center; position:relative; z-index:2100; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+        
+        <div style="margin-bottom: 30px;">
+            <h2 id="patternHeader" style="color:#f8fafc; font-family:'Inter', sans-serif; font-size:18px; margin:0; letter-spacing:4px; text-transform:uppercase; opacity:0.8;">Neural Sync</h2>
+            <div id="syncLoader" style="width:40px; height:2px; background:#38bdf8; margin:12px auto; border-radius:10px; box-shadow: 0 0 10px #38bdf8;"></div>
+        </div>
+
+        <div id="patternGrid" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin: 0 auto 30px; width:260px;">
+            </div>
+
+        <div style="background: rgba(0,0,0,0.4); padding:12px; border-radius:12px; border: 1px solid #1e293b; text-align:left;">
+            <div style="display:flex; gap:5px; margin-bottom:5px;">
+                <div style="width:6px; height:6px; background:#ff5f56; border-radius:50%;"></div>
+                <div style="width:6px; height:6px; background:#ffbd2e; border-radius:50%;"></div>
+                <div style="width:6px; height:6px; background:#27c93f; border-radius:50%;"></div>
+            </div>
+            <p id="patternStatus" style="font-family:'Fira Code', monospace; color:#38bdf8; font-size:11px; margin:0; line-height:1.4;">
+                [ SYSTEM: READY ]
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .tile {
+        aspect-ratio: 1; background: rgba(30, 41, 59, 0.4); border: 1px solid #334155;
+        border-radius: 12px; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+    .tile:hover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.05); }
+    
+    /* Animation for the AI showing the pattern */
+    .tile.flash { 
+        background: #38bdf8 !important; 
+        box-shadow: 0 0 40px #38bdf8, inset 0 0 10px #fff; 
+        transform: scale(1.1);
+        border-color: #fff;
+        z-index: 10;
+    }
+
+    /* Success Click */
+    .tile.active { 
+        background: #10b981 !important; 
+        box-shadow: 0 0 30px #10b981; 
+        border-color: #f8fafc;
+        transform: scale(0.9);
+    }
+
+    /* Error Click */
+    .tile.error { 
+        background: #ef4444 !important; 
+        box-shadow: 0 0 30px #ef4444; 
+        animation: glitch 0.3s;
+    }
+
+    @keyframes glitch {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-10px) skewX(5deg); }
+        60% { transform: translateX(10px) skewX(-5deg); }
+    }
+</style>
+
+<script>
+let masterSeq = [];
+let userPath = [];
+let isLocked = true;
+
+// Trigger this from your main "Start Quiz" button
+document.querySelector('.btn').onclick = function() {
+    document.getElementById('patternModal').style.display = 'flex';
+    startNeuralSync();
+};
+
+function startNeuralSync() {
+    const grid = document.getElementById('patternGrid');
+    const status = document.getElementById('patternStatus');
+    const header = document.getElementById('patternHeader');
+    
+    grid.innerHTML = '';
+    masterSeq = [];
+    userPath = [];
+    isLocked = true;
+
+    header.innerText = "RECORDING DATA";
+    status.innerText = "> INITIALIZING BIT-STREAM...";
+    status.style.color = "#38bdf8";
+
+    // Create Tiles
+    for(let i=0; i<9; i++) {
+        const t = document.createElement('div');
+        t.className = 'tile';
+        t.onclick = () => handleTileInput(i, t);
+        grid.appendChild(t);
+    }
+
+    // Generate 3 unique random steps
+    while(masterSeq.length < 3) {
+        let r = Math.floor(Math.random() * 9);
+        if(!masterSeq.includes(r)) masterSeq.push(r);
+    }
+
+    // Playback Animation
+    setTimeout(() => {
+        masterSeq.forEach((idx, i) => {
+            setTimeout(() => {
+                const tile = grid.children[idx];
+                tile.classList.add('flash');
+                setTimeout(() => tile.classList.remove('flash'), 500);
+                
+                if(i === masterSeq.length - 1) {
+                    setTimeout(() => {
+                        isLocked = false;
+                        header.innerText = "VERIFY PATH";
+                        status.innerText = "> USER_AUTH: AWAITING INPUT...";
+                        status.style.color = "#fbbf24";
+                    }, 700);
+                }
+            }, i * 750);
+        });
+    }, 1000);
+}
+
+function handleTileInput(idx, element) {
+    if(isLocked) return;
+    const status = document.getElementById('patternStatus');
+
+    if(idx === masterSeq[userPath.length]) {
+        userPath.push(idx);
+        element.classList.add('active');
+        status.innerText = `> NODE_SYNC [${userPath.length}/3] SUCCESS`;
+        status.style.color = "#10b981";
+
+        if(userPath.length === 3) {
+            isLocked = true;
+            status.innerText = "> ACCESS GRANTED. DECRYPTING QUIZ...";
+            setTimeout(() => {
+                window.location.href = "/timed_quiz";
+            }, 1000);
+        }
+    } else {
+        isLocked = true;
+        element.classList.add('error');
+        status.innerText = "> CRITICAL_FAILURE: REBOOTING SYSTEM...";
+        status.style.color = "#ef4444";
+        setTimeout(startNeuralSync, 1200);
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Syllabus Visionary | Professional Architect</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --navy: #0f172a; 
+            --slate: #334155;
+            --accent: #3b82f6; /* Professional Blue */
+            --gold: #f59e0b;   /* For highlights */
+            --bg: #f1f5f9; 
+            --white: #ffffff;
+        }
+        
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Sidebar: Professional Dark Mode */
+        .sidebar { 
+            width: 360px; background: var(--navy); color: white; 
+            padding: 40px; display: flex; flex-direction: column; 
+            box-shadow: 10px 0 30px rgba(0,0,0,0.1); z-index: 10;
+        }
+        .logo { font-weight: 800; font-size: 1.4rem; margin-bottom: 40px; letter-spacing: -0.5px; border-bottom: 1px solid var(--slate); padding-bottom: 20px; }
+        .logo span { color: var(--accent); }
+
+        .upload-section { 
+            background: rgba(255,255,255,0.05); border: 1px dashed var(--slate); 
+            border-radius: 12px; padding: 25px; text-align: center; 
+            cursor: pointer; margin-bottom: 25px; transition: 0.3s;
+        }
+        .upload-section:hover { background: rgba(255,255,255,0.1); border-color: var(--accent); }
+
+        .btn-mode { 
+            width: 100%; padding: 14px; margin-bottom: 10px; border: 1px solid var(--slate); 
+            border-radius: 8px; background: transparent; color: #cbd5e1; 
+            cursor: pointer; text-align: left; font-weight: 600; transition: 0.2s;
+        }
+        .btn-mode.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        #gen-btn { 
+            padding: 18px; background: var(--white); color: var(--navy); 
+            border: none; border-radius: 12px; font-weight: 800; font-size: 0.95rem;
+            cursor: pointer; margin-top: auto; transition: 0.3s;
+        }
+        #gen-btn:hover { background: var(--accent); color: white; transform: translateY(-2px); }
+        
+        /* DOWNLOAD BUTTON */
+        #dl-btn { 
+            display: none; width: 100%; padding: 14px; margin-top: 15px;
+            background: transparent; color: var(--accent); border: 2px solid var(--accent);
+            border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s;
+        }
+        #dl-btn:hover { background: var(--accent); color: white; }
+
+        /* Main Workspace */
+        .main { flex-grow: 1; padding: 40px; overflow: auto; position: relative; display: flex; align-items: flex-start; justify-content: center; }
+        #canvas-box { 
+            background: white; padding: 60px; border-radius: 20px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05); display: none; 
+            width: max-content; min-width: 1100px; margin: auto;
+        }
+        .mermaid svg { max-width: none !important; width: auto !important; height: auto !important; }
+
+        .loader { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #e2e8f0; border-top: 4px solid var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 15px; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <button onclick="window.location.href='/dashboard'" style="background: rgba(255,255,255,0.1); color: #cbd5e1; border: 1px solid var(--slate); padding: 8px; border-radius: 8px; cursor: pointer; margin-bottom: 20px; font-size: 0.8rem; width: 100%;">
+        ← Back to Portal
+    </button>
+    
+    <div class="logo">Visionary<span>Architect</span></div>
+    <div class="upload-section" onclick="document.getElementById('f').click()">
+        <input type="file" id="f" hidden accept="image/*">
+        <div id="ft" style="font-size: 0.9rem;">Select Syllabus Source</div>
+    </div>
+
+    <button class="btn-mode active" onclick="setM(this, 'Mind Map')">Strategic Mind Map</button>
+    <button class="btn-mode" onclick="setM(this, 'Flowchart')">Step-by-Step Flowchart</button>
+    <button class="btn-mode" onclick="setM(this, 'Concept Tree')">Hierarchical Structure</button>
+
+    <button id="gen-btn" onclick="run()">GENERATE ARCHITECTURE</button>
+    <button id="dl-btn" onclick="downloadImage()">DOWNLOAD 4K EXPORT</button>
+</div>
+
+<div class="main">
+    <div id="ld" class="loader">
+        <div class="spinner"></div>
+        <div style="font-weight: 600; color: var(--slate);">Processing Deep Structure...</div>
+    </div>
+    <div id="canvas-box"></div>
+</div>
+
+<script>
+    let m = "Mind Map";
+    
+    mermaid.initialize({ 
+        startOnLoad: false, 
+        theme: 'base',
+        themeVariables: {
+            fontSize: '22px',
+            fontFamily: 'Plus Jakarta Sans',
+            primaryColor: '#3b82f6',
+            primaryTextColor: '#ffffff',
+            lineColor: '#64748b',
+            nodeBorder: '#1e293b',
+            tertiaryColor: '#f8fafc'
+        }
+    });
+
+    function setM(btn, val) {
+        document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        m = val;
+    }
+
+    document.getElementById('f').onchange = function() {
+        if(this.files[0]) document.getElementById('ft').innerText = this.files[0].name;
+    };
+
+    async function run() {
+        const file = document.getElementById('f').files[0];
+        if(!file) return alert("Select a file first.");
+
+        const ld = document.getElementById('ld'), box = document.getElementById('canvas-box'), dl = document.getElementById('dl-btn');
+        ld.style.display = "block"; box.style.display = "none"; dl.style.display = "none"; box.innerHTML = "";
+
+        const fd = new FormData();
+        fd.append('file', file); fd.append('type', m);
+
+        try {
+            const r = await fetch('/process_visual', { method: 'POST', body: fd });
+            const d = await r.json();
+            if(d.error) throw new Error(d.error);
+
+            box.style.display = "block";
+            // UNIQUE ID FIX: Math.random() ensures the download capture never gets an old version
+            const chartId = 'v_' + Math.floor(Math.random() * 1000000);
+            const { svg } = await mermaid.render(chartId, d.code);
+            box.innerHTML = svg;
+            // This creates a "Right-Clickable" version automatically
+            dl.style.display = "block"; 
+        } catch (err) {
+            alert("Error: " + err.message);
+        } finally {
+            ld.style.display = "none";
+        }
+    }
+
+    function downloadImage() {
+        // Re-selecting the SVG explicitly to ensure we get the latest render
+        const svgElement = document.querySelector("#canvas-box svg");
+        if (!svgElement) return;
+        
+        // Deep clone the SVG node to safely process its data
+        const svgClone = svgElement.cloneNode(true);
+        const svgData = new XMLSerializer().serializeToString(svgClone);
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        const img = new Image();
+        const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(svgBlob);
+
+        img.onload = function() {
+            // High Resolution Scaling (4x)
+            canvas.width = img.width * 4;
+            canvas.height = img.height * 4;
+            ctx.fillStyle = "white";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            
+            const link = document.createElement("a");
+            link.href = canvas.toDataURL("image/png", 1.0);
+            // Filename includes the type to distinguish the three versions
+            link.download = `Syllabus_${m.replace(/\s+/g, '_')}_${Date.now()}.png`;
+            link.click();
+            URL.revokeObjectURL(url);
+        };
+        img.src = url;
+    }
+</script>
+</body>
+</html>
