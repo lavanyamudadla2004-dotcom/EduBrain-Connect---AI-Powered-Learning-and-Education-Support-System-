@@ -1,0 +1,2 @@
+# EduBrain-Connect---AI-Powered-Learning-and-Education-Support-System-
+EduBrain Connect is an AI-powered learning platform designed to enhance student education through smart PDF summarization, automated quiz generation, syllabus-to-notes conversion, visual mind maps, timed assessments, and donor-student support matching. It improves learning efficiency, accessibility, and personalized academic growth.
